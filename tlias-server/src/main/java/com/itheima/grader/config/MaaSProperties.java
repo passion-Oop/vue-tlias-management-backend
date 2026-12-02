@@ -20,7 +20,7 @@ public class MaaSProperties {
 
     private String baseUrl;
     private String apiKey;
-    private String model = "DeepSeek-V3";
+    private String model = "deepseek-v4.1-flash-1017";
 
     /** 连接超时（毫秒） */
     private int connectTimeout = 5000;

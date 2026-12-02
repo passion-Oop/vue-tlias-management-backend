@@ -46,7 +46,7 @@ maas:
   enabled: true
   base-url: https://api.modelarts-maas.com/openai/v1
   api-key: ${MAAS_API_KEY:}
-  model: DeepSeek-V3
+  model: deepseek-v4.1-flash-1017
   connect-timeout: 5000
   read-timeout: 30000
   retry: 1
