@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.grader.mapper.AssignmentMapper">
+
+    <select id="list" resultType="com.itheima.grader.entity.Assignment">
+        SELECT * FROM assignment ORDER BY id DESC
+    </select>
+
+    <select id="getById" resultType="com.itheima.grader.entity.Assignment">
+        SELECT * FROM assignment WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO assignment (title, course_name, clazz_id, ruleset, deadline, create_time)
+        VALUES (#{title}, #{courseName}, #{clazzId}, #{ruleset}, #{deadline}, NOW())
+    </insert>
+
+</mapper>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.grader.mapper.RuleHitMapper">
+
+    <insert id="batchInsert">
+        INSERT INTO rule_hit (report_id, rule_id, rule_name, level, location,
+                              actual, expected, message, suggestion)
+        VALUES
+        <foreach collection="list" item="it" separator=",">
+            (#{it.reportId}, #{it.ruleId}, #{it.ruleName}, #{it.level}, #{it.location},
+             #{it.actual}, #{it.expected}, #{it.message}, #{it.suggestion})
+        </foreach>
+    </insert>
+
+    <!-- ERROR 排在前：学生打开就知道先改什么 -->
+    <select id="listByReportId" resultType="com.itheima.grader.entity.RuleHit">
+        SELECT * FROM rule_hit
+        WHERE report_id = #{reportId}
+        ORDER BY FIELD(level, 'ERROR', 'WARN', 'INFO'), id
+    </select>
+
+    <delete id="deleteByReportId">
+        DELETE FROM rule_hit WHERE report_id = #{reportId}
+    </delete>
+
+</mapper>

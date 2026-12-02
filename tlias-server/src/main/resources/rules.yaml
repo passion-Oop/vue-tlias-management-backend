@@ -1,0 +1,322 @@
+# ============================================================
+# 格式规则库 —— 本项目的"可配置"就靠这个文件
+#
+# 换一门课（论文/实验报告/需求文档）只改这里，Java 代码一行不动。
+# 每条规则三要素：checker（谁来判）+ params（判什么）+ message（怎么说）
+#
+# message 里的 {index} {actual} {expected} 会被自动替换成
+# "第 12 段" / "16pt" / "18pt" —— 学生看到的是可执行的信息。
+#
+# 注：前 12 条由 CodeArts 的 report-rule-generator Skill 根据模板文字生成，
+#     人工校订了字号对照表与容差。改规则请先看 docs/规范出处.md。
+# ============================================================
+rules:
+
+  # ---------- 一、标题 ----------
+  - id: H1_FORMAT
+    name: 一级标题格式
+    checker: heading
+    level: ERROR
+    weight: 5
+    params: {level: 1, size: 18, font: 黑体, bold: true, align: center}
+    message: "{index} 的一级标题为 {actual}，应为 {expected}"
+    suggestion: 选中标题→字号设小二(18磅)→字体黑体→加粗→居中
+    basis: 模板《正文说明页》第58段
+
+  - id: H2_FORMAT
+    name: 二级标题格式
+    checker: heading
+    level: ERROR
+    weight: 4
+    params: {level: 2, size: 14, font: 黑体, bold: true, align: left}
+    message: "{index} 的二级标题为 {actual}，应为 {expected}"
+    suggestion: 四号(14磅)黑体加粗，左顶格，序号与标题间空两格
+    basis: 模板《正文说明页》第59段
+
+  - id: H3_FORMAT
+    name: 三级标题格式
+    checker: heading
+    level: WARN
+    weight: 3
+    params: {level: 3, size: 12, font: 黑体, bold: false, align: left}
+    message: "{index} 的三级标题为 {actual}，应为 {expected}"
+    suggestion: 小四(12磅)黑体，不加粗
+    basis: 模板《正文说明页》第60段
+
+  - id: H1_PAGE_BREAK
+    name: 一级标题另起一页
+    checker: heading
+    level: INFO
+    weight: 2
+    params: {level: 1, pageBreakBefore: true}
+    message: "{index} 的一级标题未另起一页"
+    suggestion: 段落→换行和分页→勾选"段前分页"
+    basis: 模板《正文说明页》第58段
+
+  # ---------- 二、正文 ----------
+  - id: BODY_FONT
+    name: 正文字体字号
+    checker: font
+    level: ERROR
+    weight: 4
+    params: {size: 12, font: 宋体}
+    message: "{index} 的字号为 {actual}，应为 {expected}"
+    suggestion: 正文小四(12磅)宋体，数字与英文用 Times New Roman
+    basis: 模板《正文说明页》第61段
+
+  - id: BODY_INDENT
+    name: 正文首行缩进
+    checker: indent
+    level: WARN
+    weight: 3
+    params: {chars: 2, tolerance: 0.2}
+    message: "{index} 的首行缩进为 {actual} 字符，应为 {expected} 字符"
+    suggestion: 段落→特殊格式→首行缩进 2 字符
+    basis: 模板《正文说明页》第61段
+
+  - id: BODY_SPACING
+    name: 正文行距
+    checker: spacing
+    level: WARN
+    weight: 3
+    params: {multiple: 1.25, tolerance: 0.05}
+    message: "{index} 的行距为 {actual}，应为 {expected}"
+    suggestion: 段落→行距→多倍行距 1.25
+    basis: 模板《正文说明页》第61段
+
+  - id: BODY_ALIGN
+    name: 正文两端对齐
+    checker: align
+    level: INFO
+    weight: 2
+    params: {align: both}
+    message: "{index} 的对齐方式为 {actual}，应为 {expected}"
+    suggestion: 开始→段落→两端对齐
+    basis: 模板《正文说明页》第61段
+
+  - id: BODY_BLANK_LINE
+    name: 正文空行
+    checker: content
+    level: INFO
+    weight: 1
+    params: {maxConsecutiveBlank: 1}
+    message: "{index} 出现连续空行"
+    suggestion: 删除多余空行，用段前段后间距代替
+    basis: 排版通用规范
+
+  # ---------- 三、表格 ----------
+  - id: TABLE_THREE_LINE
+    name: 三线表
+    checker: table
+    level: WARN
+    weight: 3
+    params: {threeLine: true, topBorder: 0.75, bottomBorder: 0.75, innerBorder: false}
+    message: "{index} 不是三线表（实际线宽 {actual}）"
+    suggestion: 表格上下边框 0.75 磅、表头下框线 0.5 磅，取消内部框线
+    basis: 模板《正文说明页》第65段
+
+  - id: TABLE_FONT
+    name: 表内字号
+    checker: table
+    level: INFO
+    weight: 2
+    params: {size: 10.5}
+    message: "{index} 表内字号为 {actual}，应为 {expected}"
+    suggestion: 表内文字用五号(10.5磅)宋体
+    basis: 模板《正文说明页》第65段
+
+  - id: TABLE_CAPTION
+    name: 表题位置
+    checker: table
+    level: WARN
+    weight: 3
+    params: {captionAbove: true, prefix: 表}
+    message: "{index} 缺少表题或表题位置不对"
+    suggestion: 表上方居中加"表2.1 表名"，表序与表名空一格
+    basis: 模板《正文说明页》第64段
+
+  - id: TABLE_EMPTY_CELL
+    name: 表格空单元格
+    checker: table
+    level: INFO
+    weight: 1
+    params: {emptyCell: false}
+    message: "{index} 存在空单元格"
+    suggestion: 空值填"—"，不要留白
+    basis: 排版通用规范
+
+  # ---------- 四、图 ----------
+  - id: FIGURE_CAPTION
+    name: 图标题
+    checker: figure
+    level: WARN
+    weight: 3
+    params: {belowImage: true, align: center, prefix: 图}
+    message: "{index} 缺少图题或图题未居中"
+    suggestion: 图下方居中加"图2.1 图名"
+    basis: 模板《正文说明页》第66段
+
+  - id: FIGURE_COUNT
+    name: 图数量
+    checker: figure
+    level: INFO
+    weight: 2
+    params: {min: 3}
+    message: "全文只有 {actual} 张图，建议不少于 {expected} 张"
+    suggestion: 补充结构图、流程图或效果图
+    basis: 实训报告通用要求
+
+  - id: FIGURE_SEQUENCE
+    name: 图序连续
+    checker: figure
+    level: INFO
+    weight: 1
+    params: {continuous: true}
+    message: "{index} 的图序不连续"
+    suggestion: 按章重新编号：图2.1、图2.2…
+    basis: 排版通用规范
+
+  # ---------- 五、结构 ----------
+  - id: CHAPTER_SEQUENCE
+    name: 章节编号连续
+    checker: structure
+    level: ERROR
+    weight: 4
+    params: {continuous: true}
+    message: "{index} 的章节编号跳号"
+    suggestion: 检查是否有章节被删除或重复
+    basis: 排版通用规范
+
+  - id: HEADING_NUMBER_SPACE
+    name: 标题序号空格
+    checker: structure
+    level: WARN
+    weight: 2
+    params: {headingSpace: 2}
+    message: "{index} 的序号与标题名之间未空两格"
+    suggestion: "写成 2.1  关键问题描述（中间两个空格）"
+    basis: 模板《正文说明页》第59段
+
+  - id: SECTION_REQUIRED
+    name: 必备章节
+    checker: structure
+    level: ERROR
+    weight: 5
+    params: {required: [问题要求, 主要思路, 程序实现, 测试, 总结, 参考文献]}
+    message: "缺少章节：{actual}"
+    suggestion: 按模板补齐五个一级章节和参考文献
+    basis: 模板目录
+
+  # ---------- 六、参考文献 ----------
+  - id: REF_FORMAT
+    name: 参考文献格式
+    checker: reference
+    level: WARN
+    weight: 3
+    params: {startWithBracket: true, minCount: 3}
+    message: "{index} 不符合 GB/T 7714-2015 格式"
+    suggestion: "写成 [1] 作者. 书名[M]. 出版地: 出版社, 年份"
+    basis: 模板《正文说明页》第70段
+
+  - id: REF_HALFWIDTH
+    name: 参考文献半角标点
+    checker: reference
+    level: INFO
+    weight: 2
+    params: {halfWidthPunct: true}
+    message: "{index} 使用了全角标点"
+    suggestion: 参考文献中的逗号、句号、冒号用半角
+    basis: 模板《正文说明页》第70段
+
+  - id: REF_HANGING
+    name: 参考文献悬挂缩进
+    checker: reference
+    level: INFO
+    weight: 2
+    params: {hanging: 2}
+    message: "{index} 未设置悬挂缩进"
+    suggestion: 段落→特殊格式→悬挂缩进 2 字符
+    basis: 模板《正文说明页》第70段
+
+  # ---------- 七、页眉页脚 ----------
+  - id: HEADER_EXISTS
+    name: 页眉
+    checker: header
+    level: WARN
+    weight: 3
+    params: {exists: true, contains: 课程设计}
+    message: "页眉缺失或内容不符（实际：{actual}）"
+    suggestion: 页眉写"课程设计报告"，小五宋体
+    basis: 模板《正文说明页》第71段
+
+  - id: FOOTER_PAGE
+    name: 页脚页码
+    checker: header
+    level: WARN
+    weight: 3
+    params: {pageNumber: true}
+    message: "页脚缺少页码"
+    suggestion: 插入→页码→页面底端居中
+    basis: 模板《正文说明页》第71段
+
+  # ---------- 八、内容 ----------
+  - id: WORD_COUNT
+    name: 正文字数
+    checker: content
+    level: WARN
+    weight: 4
+    params: {minWords: 6000}
+    message: "全文 {actual} 字，低于要求 {expected} 字"
+    suggestion: 补充需求分析、设计说明与测试记录
+    basis: 课程设计任务书
+
+  - id: PLACEHOLDER
+    name: 占位符残留
+    checker: content
+    level: ERROR
+    weight: 5
+    params: {forbidden: ["（填写姓名）", "（填写学号）", "（填写教师）", "TODO", "XXX"]}
+    message: "{index} 残留占位符：{actual}"
+    suggestion: 填写真实信息后再提交
+    basis: 提交检查项
+
+  - id: KEY_CONTENT
+    name: 关键内容完整性
+    checker: content
+    level: WARN
+    weight: 3
+    params: {requiredWords: [需求, 设计, 测试, 总结]}
+    message: "缺少关键内容：{actual}"
+    suggestion: 按任务书要求补齐对应章节内容
+    basis: 课程设计任务书
+
+  # ---------- 九、代码段 ----------
+  - id: CODE_FONT
+    name: 代码字体
+    checker: code
+    level: INFO
+    weight: 2
+    params: {mono: true, fonts: [Consolas, Courier New, 等线]}
+    message: "{index} 的代码字体为 {actual}，建议等宽字体"
+    suggestion: 代码用 Consolas 或 Courier New，五号
+    basis: 排版通用规范
+
+  - id: CODE_SIZE
+    name: 代码字号
+    checker: code
+    level: INFO
+    weight: 1
+    params: {maxSize: 10.5}
+    message: "{index} 的代码字号为 {actual}，建议不超过 {expected}"
+    suggestion: 代码五号(10.5磅)，单倍行距
+    basis: 排版通用规范
+
+  - id: CODE_INDENT
+    name: 代码不缩进
+    checker: code
+    level: INFO
+    weight: 1
+    params: {noIndent: true}
+    message: "{index} 的代码段设置了首行缩进"
+    suggestion: 代码段取消首行缩进，靠自身缩进表达层级
+    basis: 排版通用规范

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.grader.mapper.StatisticsMapper">
+
+    <select id="summary" resultType="java.util.Map">
+        SELECT COUNT(*)                AS scoredCount,
+               IFNULL(AVG(total_score), 0) AS avgScore,
+               SUM(CASE WHEN total_score >= 60 THEN 1 ELSE 0 END) AS passCount
+        FROM report
+        WHERE status = '2'
+          AND assignment_id IN (SELECT id FROM assignment WHERE clazz_id = #{clazzId})
+    </select>
+
+    <select id="distribution" resultType="java.util.Map">
+        SELECT CASE
+                 WHEN total_score >= 90 THEN '90以上'
+                 WHEN total_score >= 80 THEN '80-89'
+                 WHEN total_score >= 70 THEN '70-79'
+                 WHEN total_score >= 60 THEN '60-69'
+                 ELSE '60以下'
+               END AS bucket,
+               COUNT(*) AS cnt
+        FROM report
+        WHERE status = '2'
+          AND assignment_id IN (SELECT id FROM assignment WHERE clazz_id = #{clazzId})
+        GROUP BY bucket
+    </select>
+
+    <!-- 全班的"高频问题"：这一条 SQL 是整个学情页的价值所在 -->
+    <select id="topProblems" resultType="java.util.Map">
+        SELECT h.rule_id AS ruleId,
+               h.rule_name AS ruleName,
+               COUNT(*) AS cnt
+        FROM rule_hit h
+                 JOIN report r ON r.id = h.report_id
+                 JOIN assignment a ON a.id = r.assignment_id
+        WHERE r.status = '2' AND a.clazz_id = #{clazzId}
+        GROUP BY h.rule_id, h.rule_name
+        ORDER BY cnt DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

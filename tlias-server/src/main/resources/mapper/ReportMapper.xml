@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.grader.mapper.ReportMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO report (assignment_id, student_name, student_no, file_name, file_path,
+                            file_size, status, create_time)
+        VALUES (#{assignmentId}, #{studentName}, #{studentNo}, #{fileName}, #{filePath},
+                #{fileSize}, #{status}, NOW())
+    </insert>
+
+    <select id="getById" resultType="com.itheima.grader.entity.Report">
+        SELECT * FROM report WHERE id = #{id}
+    </select>
+
+    <!-- 分页由 PageHelper 拦截，这里不写 limit -->
+    <select id="page" resultType="com.itheima.grader.entity.Report">
+        SELECT * FROM report
+        <where>
+            <if test="assignmentId != null">AND assignment_id = #{assignmentId}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (student_name LIKE CONCAT('%', #{keyword}, '%')
+                     OR student_no LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE report
+        SET status = #{status},
+            error_msg = #{errorMsg},
+            score_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateScore">
+        UPDATE report
+        SET total_score = #{totalScore},
+            format_score = #{formatScore},
+            content_score = #{contentScore},
+            innovation_score = #{innovationScore},
+            logic_score = #{logicScore},
+            ai_comment = #{aiComment},
+            status = '2',
+            score_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

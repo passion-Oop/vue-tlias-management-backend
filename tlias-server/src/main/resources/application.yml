@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: tlias-web-management
+
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/tlias
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+
+  servlet:
+    multipart:
+      #最大单个文件大小（报告 docx 一般 1-5MB，留 20MB 余量）
+      max-file-size: 20MB
+      #最大请求大小
+      max-request-size: 100MB
+
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+
+  mapper-locations: classpath:mapper/*.xml
+
+logging:
+  level:
+    org.springframework.jdbc.support.JdbcTransactionManager: debug
+
+#阿里云OSS
+aliyun:
+  oss:
+    endpoint: https://oss-cn-shanghai.aliyuncs.com
+    bucketName: java-ai-0221
+    region: cn-shanghai
+
+# ==================== 报告批改模块（grader） ====================
+
+# 上传的报告落盘目录
+grader:
+  storage:
+    path: ./data/reports
+
+# 华为云 MaaS（OpenAI 兼容接口）。密钥用环境变量注入，不要提交到仓库
+maas:
+  enabled: true
+  base-url: https://api.modelarts-maas.com/openai/v1
+  api-key: ${MAAS_API_KEY:}
+  model: DeepSeek-V3
+  connect-timeout: 5000
+  read-timeout: 30000
+  retry: 1
+
+
