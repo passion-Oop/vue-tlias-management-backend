@@ -29,3 +29,6 @@ Thumbs.db
 # ---------- 本地私有配置 ----------
 application-local.yml
 application-local.properties
+
+# ---------- 运行时上传文件 ----------
+**/data/reports/
