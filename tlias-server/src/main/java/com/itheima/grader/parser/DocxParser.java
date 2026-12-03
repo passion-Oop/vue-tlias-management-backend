@@ -4,15 +4,22 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xwpf.usermodel.*;
 import org.jspecify.annotations.NonNull;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBorder;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTOnOff;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSpacing;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTStyle;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblBorders;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcBorders;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.STLineSpacingRule;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * docx 解析器：XWPFDocument → DocumentModel。
@@ -38,7 +45,7 @@ public class DocxParser {
             int idx = 0;
             StringBuilder all = new StringBuilder();
             for (XWPFParagraph p : xw.getParagraphs()) {
-                ParagraphModel pm = toModel(p, idx++);
+                ParagraphModel pm = toModel(p, idx++, xw);
                 doc.getParagraphs().add(pm);
                 if (!pm.isBlank()) {
                     all.append(pm.getText()).append('\n');
@@ -83,58 +90,63 @@ public class DocxParser {
      * <p>为什么不用 r.getFontFamily()：它读的是 rFonts@ascii，
      * 中文 Word 文档里这个值一般是 "Times New Roman"，
      * 真正的中文字体写在 eastAsia 里，读错就会把"黑体标题"判成"用了 Times New Roman"。
+     *
+     * <p>项目改用完整 ooxml schema（poi-ooxml-full），CTRPr/CTFonts 可用，
+     * 不用再手动遍历 DOM。
      */
     private String readEastAsiaFont(XWPFRun run) {
-        org.w3c.dom.Node node = run.getCTR().getDomNode();
-        org.w3c.dom.NodeList kids = node.getChildNodes();
-        for (int i = 0; i < kids.getLength(); i++) {
-            org.w3c.dom.Node kid = kids.item(i);
-            if (!"rPr".equals(kid.getLocalName())) {
-                continue;
-            }
-            org.w3c.dom.NodeList props = kid.getChildNodes();
-            for (int j = 0; j < props.getLength(); j++) {
-                org.w3c.dom.Node prop = props.item(j);
-                if ("rFonts".equals(prop.getLocalName()) && prop.getAttributes() != null) {
-                    org.w3c.dom.Node attr = prop.getAttributes().getNamedItem("eastAsia");
-                    if (attr != null) {
-                        return attr.getNodeValue();
-                    }
-                }
-            }
-        }
-        return null;
+        // 完整 schema 里 rFonts 定义是可重复元素，只有数组访问器（getRFontsArray）
+        return eastAsiaOf(run.getCTR().getRPr());
     }
 
     /** 段落 → Model。核心是字号与缩进的兜底逻辑 */
-    private ParagraphModel toModel(XWPFParagraph p, int index) {
+    private ParagraphModel toModel(XWPFParagraph p, int index, XWPFDocument xw) {
         ParagraphModel paragraphModel = new ParagraphModel();
         paragraphModel.setIndex(index);
         paragraphModel.setText(p.getText());
-        paragraphModel.setStyleId(p.getStyle());
-        paragraphModel.setStyleName(p.getStyleID());
+        String styleId = p.getStyle();
+        paragraphModel.setStyleId(styleId);
 
-        // 字号：先看第一个 run，拿不到就回退到默认
+        paragraphModel.setStyleName(styleNameOf(xw, styleId));
+
+        // 第一层：run 上的直接格式（学生手动改的）
         Double fontSize = null;
         String fontName = null;
         Boolean bold = null;
         if (!p.getRuns().isEmpty()) {
             XWPFRun r = p.getRuns().getFirst();
-            if (r.getFontSizeAsDouble() != null) {
-                fontSize = r.getFontSizeAsDouble();
-            }
-            r.getStyle();
+            fontSize = r.getFontSizeAsDouble();
             // 中文字体在 eastAsia 里，rFonts@ascii 通常是 Times New Roman，
             // 只读 ASCII 会把"黑体标题"全判成"用了 Times New Roman"
-            // 走 DOM 读 rPr/rFonts@eastAsia：
-            // poi-ooxml-lite 里 CTRPr 的 isSetRFonts() 被裁掉了，编译不过
             String eastAsia = readEastAsiaFont(r);
             fontName = (eastAsia != null && !eastAsia.isBlank())
                     ? eastAsia : r.getFontFamily();
-            bold = r.isBold();
+            bold = readBold(r);     // null = 没写，不能当"不加粗"
         }
-        // TODO 贺拓境：fontSize == null 时，按 styleId 去 xw.getStyles() 查样式定义
-        //   否则"标题是样式定义的、正文是直接格式的"这种文档会全判错
+
+        // 第二层：样式链（当前样式 → basedOn → …），第三层：文档默认
+        // 只有 run 上没写的属性才往下找，写了的以直接格式为准
+        if (fontSize == null || fontName == null || bold == null) {
+            try {
+                for (CTRPr rPr : styleRprChain(xw, styleId)) {
+                    if (fontSize == null) fontSize = fontSizeOf(rPr);
+                    if (fontName == null) fontName = eastAsiaOf(rPr);
+                    if (bold == null) bold = boldOf(rPr);
+                    if (fontSize != null && fontName != null && bold != null) break;
+                }
+                if (fontSize == null) {
+                    // 链上都没有，最后看 docDefaults
+                    XWPFStyles styles = xw.getStyles();
+                    XWPFDefaultRunStyle def = styles == null ? null : styles.getDefaultRunStyle();
+                    if (def != null && def.getFontSizeAsDouble() != null) {
+                        fontSize = def.getFontSizeAsDouble();
+                    }
+                }
+            } catch (Exception e) {
+                // 样式读不到就当没查到：宁可少判一条，也不能让整份报告评分失败
+                log.debug("样式兜底失败，第 {} 段保持 null: {}", index + 1, e.toString());
+            }
+        }
 
         paragraphModel.setFontSize(fontSize);
         paragraphModel.setFontName(fontName);
@@ -161,10 +173,21 @@ public class DocxParser {
             paragraphModel.setFirstLineIndentChars(UnitConverter.twipsToChars(fli, fontSize));
         }
 
-        // 行距（POI 返回原始 double，0 表示未设置）
-        double sp = p.getSpacingBetween();
-        if (sp > 0) {
-            paragraphModel.setLineSpacing(sp >= 1 ? sp : sp * 12);   // 240 表示单倍
+        // 行距：只有 AUTO（单倍/多倍）才按倍数存；固定值/最小值存 null
+        // getSpacingBetween() 在 AUTO 时返回倍数，在固定值/最小值时返回的是“磅”，
+        // 不区分就会把“固定值 18 磅”读成“18 倍”
+        try {
+            CTPPr linePPr = p.getCTP().getPPr();
+            CTSpacing spacing = (linePPr == null) ? null : linePPr.getSpacing();
+            STLineSpacingRule.Enum lineRule = (spacing == null) ? null : spacing.getLineRule();
+            if (lineRule == null || lineRule == STLineSpacingRule.AUTO) {
+                double multiple = p.getSpacingBetween();
+                if (multiple > 0) {
+                    paragraphModel.setLineSpacing(multiple);
+                }
+            }
+        } catch (Exception ignore) {
+            // 读不到就不给行距，规则层按“未设置”处理
         }
 
         // 大纲级别：从 pPr 里读 outlineLvl
@@ -177,6 +200,96 @@ public class DocxParser {
             // 读不到就当正文
         }
         return paragraphModel;
+    }
+
+    /**
+     * 样式链：当前样式 → basedOn 父样式 → ……，按优先级从近到远。
+     *
+     * <p>为什么返回整条链：字号、字体、加粗可能分布在不同层，
+     * 比如"标题 2"只定义了字号，字体其实继承自 Normal。
+     */
+    private List<CTRPr> styleRprChain(XWPFDocument xw, String styleId) {
+        List<CTRPr> chain = new ArrayList<>(4);
+        XWPFStyles styles = xw.getStyles();
+        if (styles == null || styleId == null || styleId.isBlank()) {
+            return chain;
+        }
+        // 正常文档不会成环，但坏文件可能互相 basedOn，visited 防死循环
+        Set<String> visited = new HashSet<>();
+        String id = styleId;
+        while (id != null && !id.isBlank() && chain.size() < 10 && visited.add(id)) {
+            XWPFStyle style = styles.getStyle(id);
+            if (style == null) {
+                break;      // 样式被删了，但段落还引用着
+            }
+            CTStyle ctStyle = style.getCTStyle();
+            if (ctStyle != null && ctStyle.getRPr() != null) {
+                chain.add(ctStyle.getRPr());
+            }
+            id = style.getBasisStyleID();
+        }
+        return chain;
+    }
+
+    /** rPr 上的字号：sz 单位半磅，÷2 得磅；没写返回 null */
+    private static Double fontSizeOf(CTRPr rPr) {
+        if (rPr == null || rPr.sizeOfSzArray() == 0) {
+            return null;
+        }
+        Integer halfPt = toInt(rPr.getSzArray(0).getVal());
+        return halfPt == null ? null : halfPt / 2.0;
+    }
+
+    /** rPr 上的中文字体：只认 eastAsia，读不到返回 null（不拿 ASCII 冒充中文） */
+    private static String eastAsiaOf(CTRPr rPr) {
+        if (rPr == null || rPr.sizeOfRFontsArray() == 0) {
+            return null;
+        }
+        String eastAsia = rPr.getRFontsArray(0).getEastAsia();
+        return (eastAsia == null || eastAsia.isBlank()) ? null : eastAsia;
+    }
+
+    /** rPr 上的加粗三态：null = 没写（继续往下找），true/false = 显式设置 */
+    private static Boolean boldOf(CTRPr rPr) {
+        if (rPr == null || rPr.sizeOfBArray() == 0) {
+            return null;
+        }
+        CTOnOff b = rPr.getBArray(0);
+        if (!b.isSetVal()) {
+            return Boolean.TRUE;        // <w:b/> 本身就是"加粗"
+        }
+        String val = String.valueOf(b.getVal());
+        return !("false".equalsIgnoreCase(val) || "0".equals(val) || "off".equalsIgnoreCase(val));
+    }
+
+    /** run 上的加粗三态：isBold() 分不清"没写"和"不加粗"，只能自己看有没有 b 元素 */
+    private static Boolean readBold(XWPFRun run) {
+        return boldOf(run.getCTR().getRPr());
+    }
+
+    /** XML 数值可能是 BigInteger / String，统一转 int；转不了返回 null */
+    private static Integer toInt(Object v) {
+        if (v == null) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(v.toString().trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private String styleNameOf(XWPFDocument xw, String styleId) {
+        if (styleId == null || styleId.isBlank() || xw.getStyles() == null) {
+            return null;
+        }
+        XWPFStyle style = xw.getStyles().getStyle(styleId);
+
+        if (style != null) {
+            return style.getName();
+        }
+
+        return null;
     }
 
     /** 表格 → Model */

@@ -43,11 +43,21 @@ public class SemanticScorer {
             s.setContent(root.path("content").asDouble(0));
             s.setInnovation(root.path("innovation").asDouble(0));
             s.setLogic(root.path("logic").asDouble(0));
-            s.setComment(root.path("comment").asText(""));
+            s.setComment(root.path("comment").asString(""));
 
             // TODO 贺拓境：引用校验
             //   遍历 root.path("evidences")，每条取 quote，去 doc.getFullText() 里 indexOf；
             //   找不到的，把该 dimension 的分数回调（或整体标 available=false 并记录）。
+            for (JsonNode evidences : root.path("evidences")) {
+                String quote = evidences.path("quote").asString("");
+                String dimension = evidences.path("dimension").asString("");
+                if (!doc.getFullText().contains(quote)) {
+                    log.warn("应用解析失败：quote:{}, dimension:{}", quote, dimension);
+
+                }
+
+
+            }
 
 
             return s;

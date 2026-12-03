@@ -2,6 +2,11 @@ spring:
   application:
     name: tlias-web-management
 
+  # 本地密钥（maas.api-key）放在 application-local.yml，避免写进主配置；
+  # 该文件不存在时自动跳过，部署环境仍用环境变量 MAAS_API_KEY。
+  config:
+    import: optional:classpath:application-local.yml
+
 
   datasource:
     url: jdbc:mysql://localhost:3306/tlias
@@ -41,14 +46,18 @@ grader:
   storage:
     path: ./data/reports
 
-# 华为云 MaaS（OpenAI 兼容接口）。密钥用环境变量注入，不要提交到仓库
+# 大模型（OpenAI 兼容接口）
+# 默认走 DeepSeek 官方；要切回华为云 MaaS 只需改环境变量：
+#   MAAS_BASE_URL=https://api.modelarts-maas.com/openai/v1
+#   MAAS_MODEL=deepseek-v4.1-flash-1017
+# 密钥一律用环境变量注入，不要提交到仓库
 maas:
   enabled: true
-  base-url: https://api.modelarts-maas.com/openai/v1
+  base-url: ${MAAS_BASE_URL:https://api.deepseek.com/v1}
   api-key: ${MAAS_API_KEY:}
-  model: deepseek-v4.1-flash-1017
+  model: ${MAAS_MODEL:deepseek-flash}
   connect-timeout: 5000
-  read-timeout: 30000
+  read-timeout: 60000
   retry: 1
 
 

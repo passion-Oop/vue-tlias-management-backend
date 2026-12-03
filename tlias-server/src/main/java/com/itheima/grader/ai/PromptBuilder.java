@@ -27,6 +27,7 @@ public class PromptBuilder {
             {
               "content": 78,
               "innovation": 65,
+              
               "logic": 82,
               "comment": "一句话总评",
               "evidences": [
