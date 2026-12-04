@@ -1,8 +1,11 @@
 package com.itheima.grader.engine;
 
+import lombok.Getter;
+
 /**
  * 规则等级。分三级是为了"误报不删、只降级"——判得太死是这类系统的通病。
  */
+@Getter
 public enum RuleLevel {
 
     /** 必错项：格式硬伤，扣分重 */
@@ -15,6 +18,10 @@ public enum RuleLevel {
     INFO("可选", 0.5);
 
     private final String label;
+    /**
+     * -- GETTER --
+     * 命中一条扣多少分
+     */
     private final double deduct;
 
     RuleLevel(String label, double deduct) {
@@ -22,12 +29,4 @@ public enum RuleLevel {
         this.deduct = deduct;
     }
 
-    public String getLabel() {
-        return label;
-    }
-
-    /** 命中一条扣多少分 */
-    public double getDeduct() {
-        return deduct;
-    }
 }

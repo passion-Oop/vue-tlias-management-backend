@@ -111,10 +111,6 @@ public class ScoringServiceImpl implements ScoringService {
 
         if (ai != null && ai.isAvailable()) {
             vo.setAiAvailable(true);
-            vo.setContentScore(round(ai.getContent()));
-            vo.setInnovationScore(round(ai.getInnovation()));
-            vo.setLogicScore(round(ai.getLogic()));
-            vo.setAiComment(ai.getComment());
         } else {
             // AI 不可用：不扣分、不假装给了分，把 30% 权重让给硬规则，并在页面提示
             vo.setAiAvailable(false);
@@ -127,9 +123,7 @@ public class ScoringServiceImpl implements ScoringService {
 
         double aiTotal = 0.0;
         if (Boolean.TRUE.equals(vo.getAiAvailable())) {
-            aiTotal = (nz(vo.getContentScore()) * AI_CONTENT
-                    + nz(vo.getInnovationScore()) * AI_INNOVATION
-                    + nz(vo.getLogicScore()) * AI_LOGIC);
+            aiTotal = aiWeightedTotal(vo, ai);
         }
         double total;
         if (Boolean.TRUE.equals(vo.getAiAvailable())) {
@@ -140,6 +134,49 @@ public class ScoringServiceImpl implements ScoringService {
         }
         vo.setTotalScore(round(total));
         return vo;
+    }
+
+    /**
+     * AI 三项加权，支持按维度降级。
+     *
+     * <p>某一维的证据全部不成立时，这一维不进加权，<b>剩余维度权重重新归一化</b>——
+     * 避免“模型编了一条引用，30% 权重全废”。三维全废时 SemanticScorer 已提前返回不可用，
+     * 不会走到这里。
+     */
+    private double aiWeightedTotal(ScoreDetailVO vo, AiScore ai) {
+        double cw = ai.isContentAvailable() ? AI_CONTENT : 0.0;
+        double iw = ai.isInnovationAvailable() ? AI_INNOVATION : 0.0;
+        double lw = ai.isLogicAvailable() ? AI_LOGIC : 0.0;
+
+        // 降级维度不给分：写 0 而不写模型原始分，避免页面上出现“依据不成立但 92 分”的假象
+        vo.setContentScore(cw == 0 ? 0.0 : round(ai.getContent()));
+        vo.setInnovationScore(iw == 0 ? 0.0 : round(ai.getInnovation()));
+        vo.setLogicScore(lw == 0 ? 0.0 : round(ai.getLogic()));
+
+        List<String> degraded = new ArrayList<>(3);
+        if (cw == 0) {
+            degraded.add("内容");
+        }
+        if (iw == 0) {
+            degraded.add("创新");
+        }
+        if (lw == 0) {
+            degraded.add("逻辑");
+        }
+        String comment = ai.getComment() == null ? "" : ai.getComment();
+        if (!degraded.isEmpty()) {
+            comment = (comment.isBlank() ? "" : comment + " ")
+                    + "其中" + String.join("、", degraded) + "维度的引用依据不成立，未计入总分。";
+        }
+        vo.setAiComment(comment);
+
+        double wSum = cw + iw + lw;
+        if (wSum == 0) {
+            return 0.0;
+        }
+        return (nz(vo.getContentScore()) * cw
+                + nz(vo.getInnovationScore()) * iw
+                + nz(vo.getLogicScore()) * lw) / wSum;
     }
 
     /** 落库：report 更新分数、rule_hit 先删后批量插入（重评幂等） */

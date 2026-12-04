@@ -26,9 +26,9 @@ public class ChatResponse {
 
     /** 取第一条回答的文本，取不到返回空串 */
     public String content() {
-        if (choices == null || choices.isEmpty() || choices.get(0).getMessage() == null) {
+        if (choices == null || choices.isEmpty() || choices.getFirst().getMessage() == null) {
             return "";
         }
-        return choices.get(0).getMessage().getContent();
+        return choices.getFirst().getMessage().getContent();
     }
 }

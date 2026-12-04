@@ -29,6 +29,9 @@ public class OperateLogServiceImpl implements OperateLogService {
         List<OperateLog> operateLogList = operateLogMapper.list();
 
         Page<OperateLog> operateLogPage = (Page<OperateLog>) operateLogList;
+
+        operateLogPage.close();
+        
         //解析查询结果并封装
         return new PageResult<>(operateLogPage.getTotal(), operateLogPage.getResult());
     }
