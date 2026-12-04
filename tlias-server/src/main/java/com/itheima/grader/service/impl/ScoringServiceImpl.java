@@ -20,7 +20,9 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 评分编排实现。
@@ -87,13 +89,18 @@ public class ScoringServiceImpl implements ScoringService {
         vo.setReportId(reportId);
 
         // 格式分：100 分起扣，ERROR 5 分、WARN 2 分、INFO 0.5 分，最低 0
+        // 同一条规则只扣一次：字号、对齐这类规则是逐段命中的（真实报告 172 段正文能命中 124 条），
+        // 按“条”扣分会让一条规则把格式分打穿；命中的位置仍然全部展示给学生。
         double format = 100.0;
         List<ScoreDetailVO.HitVO> hitVOs = new ArrayList<>();
+        Set<String> deductedRules = new HashSet<>();
         for (RuleResult r : hits) {
             if (r.isPassed()) {
                 continue;
             }
-            format -= r.getLevel().getDeduct();
+            if (deductedRules.add(r.getRuleId())) {
+                format -= r.getLevel().getDeduct();
+            }
             ScoreDetailVO.HitVO hv = new ScoreDetailVO.HitVO();
             hv.setRuleId(r.getRuleId());
             hv.setRuleName(r.getRuleName());

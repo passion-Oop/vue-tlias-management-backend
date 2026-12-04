@@ -13,6 +13,8 @@
 rules:
 
   # ---------- 一、标题 ----------
+  # 模板原文（《正文说明页》第60段）另要求标题“单倍行距、段前段后 0.5 行”；
+  # 当前 HeadingChecker 只校验字号/字体/加粗/对齐/段前分页，行距与段前段后暂不判。
   - id: H1_FORMAT
     name: 一级标题格式
     checker: heading
@@ -21,7 +23,7 @@ rules:
     params: {level: 1, size: 18, font: 黑体, bold: true, align: center}
     message: "{index} 的一级标题为 {actual}，应为 {expected}"
     suggestion: 选中标题→字号设小二(18磅)→字体黑体→加粗→居中
-    basis: 模板《正文说明页》第58段
+    basis: 模板《正文说明页》第60段
 
   - id: H2_FORMAT
     name: 二级标题格式
@@ -31,7 +33,7 @@ rules:
     params: {level: 2, size: 14, font: 黑体, bold: true, align: left}
     message: "{index} 的二级标题为 {actual}，应为 {expected}"
     suggestion: 四号(14磅)黑体加粗，左顶格，序号与标题间空两格
-    basis: 模板《正文说明页》第59段
+    basis: 模板《正文说明页》第61段
 
   - id: H3_FORMAT
     name: 三级标题格式
@@ -41,7 +43,7 @@ rules:
     params: {level: 3, size: 12, font: 黑体, bold: false, align: left}
     message: "{index} 的三级标题为 {actual}，应为 {expected}"
     suggestion: 小四(12磅)黑体，不加粗
-    basis: 模板《正文说明页》第60段
+    basis: 模板《正文说明页》第62段
 
   - id: H1_PAGE_BREAK
     name: 一级标题另起一页
@@ -51,7 +53,7 @@ rules:
     params: {level: 1, pageBreakBefore: true}
     message: "{index} 的一级标题未另起一页"
     suggestion: 段落→换行和分页→勾选"段前分页"
-    basis: 模板《正文说明页》第58段
+    basis: 模板《正文说明页》第60段
 
   # ---------- 二、正文 ----------
   - id: BODY_FONT
@@ -60,9 +62,9 @@ rules:
     level: ERROR
     weight: 4
     params: {size: 12, font: 宋体}
-    message: "{index} 的字号为 {actual}，应为 {expected}"
+    message: "{index} 的字体/字号为 {actual}，应为 {expected}"
     suggestion: 正文小四(12磅)宋体，数字与英文用 Times New Roman
-    basis: 模板《正文说明页》第61段
+    basis: 模板《正文说明页》第63段
 
   - id: BODY_INDENT
     name: 正文首行缩进
@@ -72,7 +74,7 @@ rules:
     params: {chars: 2, tolerance: 0.2}
     message: "{index} 的首行缩进为 {actual} 字符，应为 {expected} 字符"
     suggestion: 段落→特殊格式→首行缩进 2 字符
-    basis: 模板《正文说明页》第61段
+    basis: 模板《正文说明页》第63段
 
   - id: BODY_SPACING
     name: 正文行距
@@ -82,7 +84,7 @@ rules:
     params: {multiple: 1.25, tolerance: 0.05}
     message: "{index} 的行距为 {actual}，应为 {expected}"
     suggestion: 段落→行距→多倍行距 1.25
-    basis: 模板《正文说明页》第61段
+    basis: 模板《正文说明页》第63段
 
   - id: BODY_ALIGN
     name: 正文两端对齐
@@ -92,7 +94,7 @@ rules:
     params: {align: both}
     message: "{index} 的对齐方式为 {actual}，应为 {expected}"
     suggestion: 开始→段落→两端对齐
-    basis: 模板《正文说明页》第61段
+    basis: 模板《正文说明页》第63段
 
   - id: BODY_BLANK_LINE
     name: 正文空行
@@ -110,10 +112,10 @@ rules:
     checker: table
     level: WARN
     weight: 3
-    params: {threeLine: true, topBorder: 0.75, bottomBorder: 0.75, innerBorder: false}
+    params: {threeLine: true, topBorder: 0.75, bottomBorder: 0.75, middleBorder: 0.5, innerBorder: false}
     message: "{index} 不是三线表（实际线宽 {actual}）"
     suggestion: 表格上下边框 0.75 磅、表头下框线 0.5 磅，取消内部框线
-    basis: 模板《正文说明页》第65段
+    basis: 模板《正文说明页》第64段
 
   - id: TABLE_FONT
     name: 表内字号
@@ -122,7 +124,7 @@ rules:
     weight: 2
     params: {size: 10.5}
     message: "{index} 表内字号为 {actual}，应为 {expected}"
-    suggestion: 表内文字用五号(10.5磅)宋体
+    suggestion: 表内文字用五号(10.5磅)宋体，数字与英文用五号 Times New Roman
     basis: 模板《正文说明页》第65段
 
   - id: TABLE_CAPTION
@@ -130,9 +132,9 @@ rules:
     checker: table
     level: WARN
     weight: 3
-    params: {captionAbove: true, prefix: 表}
-    message: "{index} 缺少表题或表题位置不对"
-    suggestion: 表上方居中加"表2.1 表名"，表序与表名空一格
+    params: {captionAbove: true, prefix: 表, size: 12, font: 宋体, align: center, lineSpacing: 1.25}
+    message: "{index} 表题格式不正确：{actual}"
+    suggestion: 表上方居中加"表2.1 表名"（小四宋体、1.25倍行距，表序与表名空一格）
     basis: 模板《正文说明页》第64段
 
   - id: TABLE_EMPTY_CELL
@@ -151,10 +153,10 @@ rules:
     checker: figure
     level: WARN
     weight: 3
-    params: {belowImage: true, align: center, prefix: 图}
-    message: "{index} 缺少图题或图题未居中"
-    suggestion: 图下方居中加"图2.1 图名"
-    basis: 模板《正文说明页》第66段
+    params: {belowImage: true, align: center, prefix: 图, size: 12, font: 宋体, lineSpacing: 1.25}
+    message: "{index} 图题格式不正确：{actual}"
+    suggestion: 图下方居中加"图2.1 图名"（小四宋体、1.25倍行距，图序与图名空一格）
+    basis: 模板《正文说明页》第69段
 
   - id: FIGURE_COUNT
     name: 图数量
@@ -162,7 +164,7 @@ rules:
     level: INFO
     weight: 2
     params: {min: 3}
-    message: "全文只有 {actual} 张图，建议不少于 {expected} 张"
+    message: "全文只有 {actual}，建议{expected}"
     suggestion: 补充结构图、流程图或效果图
     basis: 实训报告通用要求
 
@@ -204,10 +206,12 @@ rules:
     weight: 5
     params: {required: [问题要求, 主要思路, 程序实现, 测试, 总结, 参考文献]}
     message: "缺少章节：{actual}"
-    suggestion: 按模板补齐五个一级章节和参考文献
+    suggestion: 按模板补齐：1 问题要求及任务描述、2 解决问题的主要思路和方法、3 程序实现、4 测试、5 总结、参考文献
     basis: 模板目录
 
   # ---------- 六、参考文献 ----------
+  # 模板还要求参考文献“五号宋体、数字英文 Times New Roman、单倍行距、两端对齐”；
+  # ReferenceChecker 只查 [n] 开头、条数、半角标点和悬挂缩进。
   - id: REF_FORMAT
     name: 参考文献格式
     checker: reference
@@ -216,7 +220,7 @@ rules:
     params: {startWithBracket: true, minCount: 3}
     message: "{index} 不符合 GB/T 7714-2015 格式"
     suggestion: "写成 [1] 作者. 书名[M]. 出版地: 出版社, 年份"
-    basis: 模板《正文说明页》第70段
+    basis: 模板《正文说明页》第74段
 
   - id: REF_HALFWIDTH
     name: 参考文献半角标点
@@ -226,7 +230,7 @@ rules:
     params: {halfWidthPunct: true}
     message: "{index} 使用了全角标点"
     suggestion: 参考文献中的逗号、句号、冒号用半角
-    basis: 模板《正文说明页》第70段
+    basis: 模板《正文说明页》第74段
 
   - id: REF_HANGING
     name: 参考文献悬挂缩进
@@ -234,20 +238,22 @@ rules:
     level: INFO
     weight: 2
     params: {hanging: 2}
-    message: "{index} 未设置悬挂缩进"
+    message: "{index} 的悬挂缩进为 {actual}，应为 {expected}"
     suggestion: 段落→特殊格式→悬挂缩进 2 字符
-    basis: 模板《正文说明页》第70段
+    basis: 模板《正文说明页》第74段
 
   # ---------- 七、页眉页脚 ----------
+  # 模板只要求“正文有页眉、小五宋体、1.25 倍行距”，未规定页眉文字；
+  # HeaderFooterChecker 只能查有没有，字体字号暂不判。
   - id: HEADER_EXISTS
     name: 页眉
     checker: header
     level: WARN
     weight: 3
-    params: {exists: true, contains: 课程设计}
-    message: "页眉缺失或内容不符（实际：{actual}）"
-    suggestion: 页眉写"课程设计报告"，小五宋体
-    basis: 模板《正文说明页》第71段
+    params: {exists: true}
+    message: "页眉缺失（实际：{actual}）"
+    suggestion: 正文节插入页眉，小五(9磅)宋体、1.25倍行距；封面/目录/成绩评定表不设页眉
+    basis: 模板《正文说明页》第76段
 
   - id: FOOTER_PAGE
     name: 页脚页码
@@ -256,8 +262,8 @@ rules:
     weight: 3
     params: {pageNumber: true}
     message: "页脚缺少页码"
-    suggestion: 插入→页码→页面底端居中
-    basis: 模板《正文说明页》第71段
+    suggestion: 页面底端居中插入阿拉伯数字页码，五号 Times New Roman
+    basis: 模板《正文说明页》第77段
 
   # ---------- 八、内容 ----------
   - id: WORD_COUNT
@@ -266,7 +272,7 @@ rules:
     level: WARN
     weight: 4
     params: {minWords: 6000}
-    message: "全文 {actual} 字，低于要求 {expected} 字"
+    message: "全文 {actual}，低于要求 {expected}"
     suggestion: 补充需求分析、设计说明与测试记录
     basis: 课程设计任务书
 
@@ -285,12 +291,14 @@ rules:
     checker: content
     level: WARN
     weight: 3
-    params: {requiredWords: [需求, 设计, 测试, 总结]}
+    params: {requiredWords: [问题要求, 思路, 程序实现, 测试, 总结]}
     message: "缺少关键内容：{actual}"
-    suggestion: 按任务书要求补齐对应章节内容
-    basis: 课程设计任务书
+    suggestion: 按模板补齐问题要求、主要思路、程序实现、测试、总结
+    basis: 模板目录
 
   # ---------- 九、代码段 ----------
+  # 模板《正文说明页》没有规定代码字体，以下三条是通用排版建议；
+  # 注意模板示例代码本身是“宋体 小四”，开启后会把这类写法判成不推荐（INFO 级，影响很小）。
   - id: CODE_FONT
     name: 代码字体
     checker: code

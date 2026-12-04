@@ -30,11 +30,22 @@ public class AlignChecker extends AbstractChecker {
         // INFO 每条扣 0.5 就是 62 分。所以只明细前 N 段，其余合并成一条。
         int maxReports = ctx.integer("maxReports", 3);
         int total = 0;
+        int start = bodyStart(ctx.getDoc());
+        int end = referenceStart(ctx.getDoc());
 
         for (ParagraphModel p : ctx.getDoc().getParagraphs()) {
+            if (p.getIndex() < start || p.getIndex() >= end) {
+                continue;   // 封面/目录/参考文献不按正文对齐查
+            }
             // 跳过标题（有自己的规则）与空行（没有对齐意义）
             if (p.getOutlineLevel() != null || p.isBlank()) {
                 continue;
+            }
+            if (isCodeParagraph(p)) {
+                continue;   // 代码左对齐是正常的
+            }
+            if (isCaption(p)) {
+                continue;   // 图题/表题本来就居中
             }
 
             // 段落没写 jc 时 align 为 null：按 Word 默认的左对齐算。

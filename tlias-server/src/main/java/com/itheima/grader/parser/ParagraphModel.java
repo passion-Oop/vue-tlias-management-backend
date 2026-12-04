@@ -40,6 +40,9 @@ public class ParagraphModel {
     /** 首行缩进折算成"字符数"：twips / (字号 * 20) */
     private Double firstLineIndentChars;
 
+    /** 悬挂缩进折算成"字符数"（参考文献用）；null = 没设或读不到 */
+    private Double hangingIndentChars;
+
     /** 行距倍数（1.0 / 1.25 / 1.5）；固定值行距为 null */
     private Double lineSpacing;
 

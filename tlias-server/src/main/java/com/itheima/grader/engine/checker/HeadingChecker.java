@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 标题检查器：字号、字体、加粗、居中、大纲级别。
  *
- * <p>对应模板"正文说明页"第 58–60 段：一级标题小二黑体加粗居中，二级四号黑体。
+ * <p>对应模板"正文说明页"第 60–62 段：一级标题小二黑体加粗居中，二级四号黑体。
  */
 @Component
 public class HeadingChecker extends AbstractChecker {
@@ -68,9 +68,11 @@ public class HeadingChecker extends AbstractChecker {
                 out.add(RuleResult.fail(ctx.getDefinition(), p.location(),
                         p.getFontName(), expectFont));
             }
-            // 加粗
-            if (expectBold && p.getBold() != null && !p.getBold()) {
-                out.add(RuleResult.fail(ctx.getDefinition(), p.location(), "未加粗", "加粗"));
+            // 加粗（双向判：模板要求三级标题不加粗，只判“该粗没粗”会漏掉“不该粗却粗了”）
+            if (p.getBold() != null && p.getBold() != expectBold) {
+                out.add(RuleResult.fail(ctx.getDefinition(), p.location(),
+                        expectBold ? "未加粗" : "多余加粗",
+                        expectBold ? "加粗" : "不加粗"));
             }
             // 对齐
             if (p.getAlign() != null && !expectAlign.equals(p.getAlign())) {

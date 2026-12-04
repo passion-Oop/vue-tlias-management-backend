@@ -6,6 +6,7 @@ import org.jspecify.annotations.NonNull;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBorder;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTOnOff;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPrBase;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRPr;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSpacing;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTStyle;
@@ -26,11 +27,13 @@ import java.util.Set;
  *
  * <p><b>这是全项目的命门</b>。它能跑通，后面都是体力活；跑不通，后面全是坑。
  *
- * <p>三个必须处理的坑：
+ * <p>几个必须处理的坑：
  * <ol>
  *   <li>字号可能返回 null（段落没设直接格式）→ 回退到段落样式</li>
- *   <li>首行缩进单位是 twips，要除以（字号×20）才是字符数</li>
+ *   <li>大纲级别通常只写在标题样式里，段落 pPr 是空的 → 沿 basedOn 链找</li>
+ *   <li>首行/悬挂缩进单位是 twips，要除以（字号×20）才是字符数；未设置时 POI 返回 -1</li>
  *   <li>表格里的段落不会被 getParagraphs() 返回，要单独处理</li>
+ *   <li>页码是 PAGE 域，getText() 读不到，要看 instrText</li>
  * </ol>
  */
 @Slf4j
@@ -52,10 +55,17 @@ public class DocxParser {
                 }
             }
 
-            // ② 表格
+            // ② 表格（顺便记下它前面有多少个段落，规则层用来区分封面表 / 正文表 / 成绩表）
             int ti = 0;
-            for (XWPFTable t : xw.getTables()) {
-                doc.getTables().add(toTable(t, ti++));
+            int paraBefore = 0;
+            for (IBodyElement e : xw.getBodyElements()) {
+                if (e instanceof XWPFParagraph) {
+                    paraBefore++;
+                } else if (e instanceof XWPFTable t) {
+                    TableModel tm = toTable(t, ti++);
+                    tm.setParagraphPosition(paraBefore);
+                    doc.getTables().add(tm);
+                }
             }
 
             // ③ 页眉页脚（只取第一组）
@@ -71,17 +81,40 @@ public class DocxParser {
 
     private static @NonNull HeaderFooterModel createHf(XWPFDocument xw) {
         HeaderFooterModel hf = new HeaderFooterModel();
-        List<XWPFHeader> headers = xw.getHeaderList();
-        if (!headers.isEmpty()) {
-            hf.setHeaderText(headers.getFirst().getText());
+
+        // 一个文档可能有多节页眉（封面/目录/正文各一套），getFirst() 拿到的往往是
+        // 封面那套空页眉。这里取第一个有文字的，避免“明明有页眉却报缺失”。
+        for (XWPFHeader h : xw.getHeaderList()) {
+            String text = h.getText();
+            if (text != null && !text.isBlank()) {
+                hf.setHeaderText(text);
+                break;
+            }
         }
-        List<XWPFFooter> footers = xw.getFooterList();
-        if (!footers.isEmpty()) {
-            String ft = footers.getFirst().getText();
-            hf.setFooterText(ft);
-            hf.setHasPageNumber(ft != null && ft.matches(".*\\d+.*"));
+
+        // 页码是域（PAGE），getText() 不返回域代码，必须看 instrText；
+        // 只要任一节的页脚有 PAGE 域就算有页码。
+        String footerText = "";
+        boolean pageField = false;
+        for (XWPFFooter f : xw.getFooterList()) {
+            if (footerText.isEmpty()) {
+                footerText = f.getText();
+            }
+            pageField = pageField || hasPageField(f);
         }
+        hf.setFooterText(footerText);
+        hf.setHasPageNumber(pageField);
         return hf;
+    }
+
+    /** 页脚里是否含 PAGE 域；getText() 读不到域代码，只能查段落的 XML */
+    private static boolean hasPageField(XWPFFooter footer) {
+        for (XWPFParagraph p : footer.getParagraphs()) {
+            if (p.getCTP().xmlText().contains("PAGE")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -166,11 +199,18 @@ public class DocxParser {
         // 段前分页（一级标题"另起一页"就是看这个）
         paragraphModel.setPageBreakBefore(p.isPageBreak());
 
-        // 首行缩进：twips → 字符
-        int fli = p.getFirstLineIndent();
+        // 首行缩进：twips → 字符。
+        // POI 在“没设置”时返回 -1，不是 0；直接折算会得到 -0.003 这种假值。
+        int fli = Math.max(p.getFirstLineIndent(), 0);
         paragraphModel.setFirstLineIndentTwips(fli);
-        if (fli != 0 && fontSize != null && fontSize > 0) {
+        if (fli > 0 && fontSize != null && fontSize > 0) {
             paragraphModel.setFirstLineIndentChars(UnitConverter.twipsToChars(fli, fontSize));
+        }
+
+        // 悬挂缩进（参考文献“第二行起缩进”靠它），同样折成字符数；-1 同样表示未设置
+        int hanging = p.getIndentationHanging();
+        if (hanging > 0 && fontSize != null && fontSize > 0) {
+            paragraphModel.setHangingIndentChars(UnitConverter.twipsToChars(hanging, fontSize));
         }
 
         // 行距：只有 AUTO（单倍/多倍）才按倍数存；固定值/最小值存 null
@@ -190,16 +230,63 @@ public class DocxParser {
             // 读不到就不给行距，规则层按“未设置”处理
         }
 
-        // 大纲级别：从 pPr 里读 outlineLvl
+        // 大纲级别：段落直接 pPr → 样式链。
+        // Word 内置标题样式（heading 1/2/3）的 outlineLvl 只写在 styles.xml 里，
+        // 段落本身通常不写；只读 pPr 会把所有“用标题样式”的文档都判成正文。
+        paragraphModel.setOutlineLevel(resolveOutlineLevel(p, xw, styleId));
+        return paragraphModel;
+    }
+
+    /** 有效大纲级别：段落优先，其次样式链；0-8 是标题级别，9 和未设置都算正文（返回 null） */
+    private Integer resolveOutlineLevel(XWPFParagraph p, XWPFDocument xw, String styleId) {
         try {
-            CTPPr pPr = p.getCTP().getPPr();
-            if (pPr != null && pPr.getOutlineLvl() != null) {
-                paragraphModel.setOutlineLevel(pPr.getOutlineLvl().getVal().intValue());
+            Integer direct = outlineLevelOf(p.getCTP().getPPr());
+            if (direct != null) {
+                return normalizeOutline(direct);
+            }
+            for (CTPPrBase stylePPr : stylePprChain(xw, styleId)) {
+                Integer inherited = outlineLevelOf(stylePPr);
+                if (inherited != null) {
+                    return normalizeOutline(inherited);
+                }
             }
         } catch (Exception ignore) {
-            // 读不到就当正文
+            // 读不到就当正文：少判一条，别让整份报告评分失败
         }
-        return paragraphModel;
+        return null;
+    }
+
+    private static Integer outlineLevelOf(CTPPrBase pPr) {
+        return pPr == null || pPr.getOutlineLvl() == null
+                ? null : toInt(pPr.getOutlineLvl().getVal());
+    }
+
+    /** Word 里 9 表示“正文文本”，不是第 10 级标题 */
+    private static Integer normalizeOutline(Integer level) {
+        return level == null || level < 0 || level > 8 ? null : level;
+    }
+
+    /** 样式链上的 pPr：当前样式 → basedOn 父样式 → …，与 styleRprChain 同构 */
+    private List<CTPPrBase> stylePprChain(XWPFDocument xw, String styleId) {
+        List<CTPPrBase> chain = new ArrayList<>(4);
+        XWPFStyles styles = xw.getStyles();
+        if (styles == null || styleId == null || styleId.isBlank()) {
+            return chain;
+        }
+        Set<String> visited = new HashSet<>();
+        String id = styleId;
+        while (id != null && !id.isBlank() && chain.size() < 10 && visited.add(id)) {
+            XWPFStyle style = styles.getStyle(id);
+            if (style == null) {
+                break;
+            }
+            CTStyle ctStyle = style.getCTStyle();
+            if (ctStyle != null && ctStyle.getPPr() != null) {
+                chain.add(ctStyle.getPPr());
+            }
+            id = style.getBasisStyleID();
+        }
+        return chain;
     }
 
     /**
@@ -311,19 +398,47 @@ public class DocxParser {
 
         // 读 tblBorders 判断是不是三线表
         //   sz 单位是 1/8 磅：0.75 磅 → 6，1.5 磅 → 12
+        //   文档没写 tblBorders（常见于套用 Table Grid 样式）时保持 null，
+        //   “读不到”和“写了一条 0 磅的线”是两件事，不能都当 0 报给学生
         CTTblPr tblPr = xwpfTable.getCTTbl() == null ? null : xwpfTable.getCTTbl().getTblPr();
         CTTblBorders tblBorders = tblPr == null ? null : tblPr.getTblBorders();
 
-        int topSz = borderSz(tblBorders == null ? null : tblBorders.getTop());
-        tableModel.setTopBorderWidth(topSz / 8.0);          // 6 → 0.75 磅
+        if (tblBorders != null && tblBorders.getTop() != null) {
+            tableModel.setTopBorderWidth(borderSz(tblBorders.getTop()) / 8.0);   // 6 → 0.75 磅
+        }
+        if (tblBorders != null && tblBorders.getBottom() != null) {
+            tableModel.setBottomBorderWidth(borderSz(tblBorders.getBottom()) / 8.0);
+        }
 
-        int bottomSz = borderSz(tblBorders == null ? null : tblBorders.getBottom());
-        tableModel.setBottomBorderWidth(bottomSz / 8.0);
+        // 表头下那条线（三线表的“中间线”）：宽度要求 0.5 磅
+        if (xwpfTable.getNumberOfRows() >= 2) {
+            Integer middle = boundaryBorderSz(xwpfTable.getRows(), tblBorders, 0);
+            tableModel.setMiddleBorderWidth(middle == null ? null : middle / 8.0);
+        }
 
         // 内部横线：三线表除"表头下那一条"外，行与行之间不能再有线
         tableModel.setHasInnerHorizontalBorder(hasInnerHorizontalBorder(xwpfTable, tblBorders));
 
+        // 表内字号：跳过表头（表头常单独设大字号），取第一个写了一个直接字号的单元格
+        tableModel.setCellFontSize(dataCellFontSize(xwpfTable));
+
         return tableModel;
+    }
+
+    /** 数据行的字号（磅）。单元格字号常常继承样式，只取写了直接字号的 */
+    private static Double dataCellFontSize(XWPFTable table) {
+        for (int r = 1; r < table.getRows().size(); r++) {
+            for (XWPFTableCell c : table.getRows().get(r).getTableCells()) {
+                for (XWPFParagraph p : c.getParagraphs()) {
+                    for (XWPFRun run : p.getRuns()) {
+                        if (run.getFontSizeAsDouble() != null) {
+                            return run.getFontSizeAsDouble();
+                        }
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     /**
@@ -365,6 +480,43 @@ public class DocxParser {
         }
         // 兜底：文档什么都没写、但样式是 Table Grid 时，Word 渲染会补上全部框线
         return isGridStyle(table);
+    }
+
+    /**
+     * 某一行与下一行之间的横线宽度（sz，1/8 磅）。
+     *
+     * <p>同一条线可能写在“上一行单元格的下框线”，也可能写在“下一行单元格的上框线”，
+     * 两边都要看。返回 null 表示整张表都没写边框（可能来自表格样式），无法判定。
+     */
+    private static Integer boundaryBorderSz(List<XWPFTableRow> rows, CTTblBorders tblBorders, int upperRow) {
+        if (upperRow + 1 >= rows.size()) {
+            return null;
+        }
+        List<XWPFTableCell> upperCells = rows.get(upperRow).getTableCells();
+        List<XWPFTableCell> lowerCells = rows.get(upperRow + 1).getTableCells();
+        int cols = Math.max(upperCells.size(), lowerCells.size());
+        int insideH = borderSz(tblBorders == null ? null : tblBorders.getInsideH());
+
+        int max = 0;
+        boolean known = false;
+        for (int c = 0; c < cols; c++) {
+            Integer upperBottom = c < upperCells.size() ? cellBorderSz(upperCells.get(c), false) : null;
+            Integer lowerTop = c < lowerCells.size() ? cellBorderSz(lowerCells.get(c), true) : null;
+
+            int lineSz;
+            if ((upperBottom != null && upperBottom > 0) || (lowerTop != null && lowerTop > 0)) {
+                lineSz = Math.max(upperBottom == null ? 0 : upperBottom, lowerTop == null ? 0 : lowerTop);
+            } else if (upperBottom != null || lowerTop != null) {
+                lineSz = 0;         // 至少有一边显式 val="nil"，这条线被关掉了
+            } else if (tblBorders != null) {
+                lineSz = insideH;   // 单元格没写，继承表格级设置
+            } else {
+                continue;           // 整表没写边框，无法判定
+            }
+            known = true;
+            max = Math.max(max, lineSz);
+        }
+        return known ? max : null;
     }
 
     /** 单元格某条边的线宽；null = 没写（继承表格样式），0 = 显式无线，>0 = 有线（1/8 磅） */
