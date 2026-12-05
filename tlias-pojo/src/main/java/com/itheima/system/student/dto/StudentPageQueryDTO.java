@@ -1,4 +1,4 @@
-package com.itheima.dto;
+package com.itheima.system.student.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

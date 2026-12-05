@@ -1,4 +1,4 @@
-package com.itheima.properties;
+package com.itheima.common.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

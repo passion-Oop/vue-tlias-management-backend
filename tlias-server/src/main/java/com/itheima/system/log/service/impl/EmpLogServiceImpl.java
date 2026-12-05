@@ -1,8 +1,8 @@
-package com.itheima.service.impl;
+package com.itheima.system.log.service.impl;
 
-import com.itheima.mapper.EmpLogMapper;
-import com.itheima.entity.EmpLog;
-import com.itheima.service.EmpLogService;
+import com.itheima.system.log.mapper.EmpLogMapper;
+import com.itheima.system.log.entity.EmpLog;
+import com.itheima.system.log.service.EmpLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;

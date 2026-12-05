@@ -1,6 +1,6 @@
 package com.itheima.grader.service;
 
-import com.itheima.grader.common.PageResult;
+import com.itheima.common.result.PageResult;
 import com.itheima.grader.dto.PageQueryDTO;
 import com.itheima.grader.dto.UploadDTO;
 import com.itheima.grader.entity.Assignment;
@@ -31,4 +31,10 @@ public interface GraderReportService {
     List<Assignment> listAssignments();
 
     Long createAssignment(Assignment assignment);
+
+    /** 改批次：只改标题/课程/班级/规则集/截止时间，id 与 createTime 不动 */
+    void updateAssignment(Long id, Assignment assignment);
+
+    /** 删批次：下面还挂着报告就不让删，避免 report 变孤儿 */
+    void deleteAssignment(Long id);
 }

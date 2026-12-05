@@ -1,12 +1,12 @@
-package com.itheima.service.impl;
+package com.itheima.system.student.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
-import com.itheima.mapper.StudentMapper;
-import com.itheima.result.PageResult;
-import com.itheima.entity.Student;
-import com.itheima.dto.StudentPageQueryDTO;
-import com.itheima.service.StudentService;
+import com.itheima.system.student.mapper.StudentMapper;
+import com.itheima.common.result.PageResult;
+import com.itheima.system.student.entity.Student;
+import com.itheima.system.student.dto.StudentPageQueryDTO;
+import com.itheima.system.student.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

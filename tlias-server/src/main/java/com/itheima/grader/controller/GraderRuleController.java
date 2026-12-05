@@ -1,6 +1,7 @@
 package com.itheima.grader.controller;
 
-import com.itheima.grader.common.Result;
+import com.itheima.common.result.Result;
+import com.itheima.common.result.ResultCode;
 import com.itheima.grader.service.RuleService;
 import com.itheima.grader.vo.RuleVO;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +18,7 @@ import java.util.List;
  * 换一门课只改 rules.yaml，接口返回的清单跟着变，代码一行不动。
  */
 @RestController
-@RequestMapping("/api/rules")
+@RequestMapping("/rules")
 @RequiredArgsConstructor
 public class GraderRuleController {
 
@@ -25,6 +26,7 @@ public class GraderRuleController {
 
     @GetMapping
     public Result<List<RuleVO>> list() {
-        return Result.success(ruleService.listAll());
+        return Result.success(ResultCode.SUCCESS, ruleService.listAll());
     }
 }
+

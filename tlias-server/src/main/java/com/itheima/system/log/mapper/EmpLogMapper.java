@@ -1,6 +1,6 @@
-package com.itheima.mapper;
+package com.itheima.system.log.mapper;
 
-import com.itheima.entity.EmpLog;
+import com.itheima.system.log.entity.EmpLog;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.springframework.transaction.annotation.Propagation;

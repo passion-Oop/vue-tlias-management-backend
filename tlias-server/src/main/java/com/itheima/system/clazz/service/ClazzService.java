@@ -1,8 +1,8 @@
-package com.itheima.service;
+package com.itheima.system.clazz.service;
 
-import com.itheima.entity.Clazz;
-import com.itheima.dto.ClazzPageQueryDTO;
-import com.itheima.result.PageResult;
+import com.itheima.system.clazz.entity.Clazz;
+import com.itheima.system.clazz.dto.ClazzPageQueryDTO;
+import com.itheima.common.result.PageResult;
 
 import java.util.List;
 

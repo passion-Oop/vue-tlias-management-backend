@@ -1,6 +1,6 @@
-package com.itheima.mapper;
+package com.itheima.system.log.mapper;
 
-import com.itheima.entity.OperateLog;
+import com.itheima.system.log.entity.OperateLog;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;

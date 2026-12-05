@@ -1,6 +1,6 @@
-package com.itheima.controller;
+package com.itheima.system.auth.controller;
 
-import com.itheima.result.Result;
+import com.itheima.common.result.Result;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

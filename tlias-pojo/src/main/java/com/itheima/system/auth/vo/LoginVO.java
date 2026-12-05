@@ -1,4 +1,4 @@
-package com.itheima.vo;
+package com.itheima.system.auth.vo;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -1,4 +1,4 @@
-package com.itheima.dto;
+package com.itheima.system.emp.dto;
 
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;

@@ -1,7 +1,7 @@
-package com.itheima.controller;
+package com.itheima.system.clazz.controller;
 
-import com.itheima.dto.ClazzPageQueryDTO;
-import com.itheima.result.Result;
+import com.itheima.system.clazz.dto.ClazzPageQueryDTO;
+import com.itheima.common.result.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

@@ -1,10 +1,10 @@
-package com.itheima.handler;
+package com.itheima.common.web;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.itheima.result.Result;
+import com.itheima.common.result.Result;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,7 +22,7 @@ public class GlobalExceptionHandler {
      * 这类消息是写给用户看的，原样返回，不要包装成"服务端错误"。
      */
     @ExceptionHandler
-    public Result handleBizException(com.itheima.grader.common.BizException e){
+    public Result handleBizException(com.itheima.common.exception.BizException e){
         log.warn("业务异常:{}", e.getMessage());
         return Result.error(e.getMessage());
     }

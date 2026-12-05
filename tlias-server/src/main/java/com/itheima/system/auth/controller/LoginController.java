@@ -1,9 +1,9 @@
-package com.itheima.controller;
+package com.itheima.system.auth.controller;
 
-import com.itheima.entity.Emp;
-import com.itheima.vo.LoginVO;
-import com.itheima.result.Result;
-import com.itheima.service.EmpService;
+import com.itheima.system.emp.entity.Emp;
+import com.itheima.system.auth.vo.LoginVO;
+import com.itheima.common.result.Result;
+import com.itheima.system.emp.service.EmpService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

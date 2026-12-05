@@ -2,7 +2,7 @@
 <!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.itheima.mapper.EmpMapper">
+<mapper namespace="com.itheima.system.emp.mapper.EmpMapper">
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO emp(username, name, gender, phone, job, salary, image, entry_date, dept_id, create_time, update_time)
         VALUE (#{username}, #{name}, #{gender}, #{phone}, #{job}, #{salary}, #{image}, #{entryDate}, #{deptId}, #{createTime}, #{updateTime})
@@ -24,7 +24,7 @@
         </set>
         WHERE emp.id = #{id}
     </update>
-    <select id="list" resultType="com.itheima.entity.Emp">
+    <select id="list" resultType="com.itheima.system.emp.entity.Emp">
         SELECT e.*, d.name deptName FROM emp e left join dept d on d.id = e.dept_id
         <where>
             <if test="name != null and name != ''">
@@ -45,7 +45,7 @@
             </foreach>
     </delete>
 <!--    实现手动封装-->
-<!--    <select id="getInfo" resultType="com.itheima.entity.Emp">-->
+<!--    <select id="getInfo" resultType="com.itheima.system.emp.entity.Emp">-->
 <!--        SELECT e.*,-->
 <!--               ee.id ee_id,-->
 <!--               ee.begin ee_begin,-->
@@ -54,7 +54,7 @@
 <!--               ee.end ee_end,-->
 <!--               ee.job ee_job FROM emp e left join tlias.emp_expr ee on e.id = ee.emp_id WHERE e.id = #{id}-->
 <!--    </select>-->
-    <resultMap id="empResultMap" type="com.itheima.entity.Emp">
+    <resultMap id="empResultMap" type="com.itheima.system.emp.entity.Emp">
         <id column="id" property="id"/>
         <result column="username" property="username"/>
         <result column="password" property="password"/>
@@ -69,7 +69,7 @@
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
 
-        <collection property="exprList" ofType="com.itheima.entity.EmpExpr">
+        <collection property="exprList" ofType="com.itheima.system.emp.entity.EmpExpr">
             <id column="ee_id" property="id"/>
             <result column="ee_begin" property="begin"/>
             <result column="ee_company" property="company"/>
@@ -100,7 +100,7 @@
     <select id="countEmpGenderData" resultType="java.util.Map">
         SELECT  IF(gender = 1, '男', '女') name, count(*) as value FROM emp GROUP BY gender;
     </select>
-    <select id="selectByUsernameAndPassword" resultType="com.itheima.entity.Emp">
+    <select id="selectByUsernameAndPassword" resultType="com.itheima.system.emp.entity.Emp">
         select * from emp where username = #{username} and password = #{password}
     </select>
 </mapper>

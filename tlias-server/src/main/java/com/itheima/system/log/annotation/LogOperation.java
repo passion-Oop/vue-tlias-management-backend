@@ -1,4 +1,4 @@
-package com.itheima.annotation;
+package com.itheima.system.log.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

@@ -1,11 +1,11 @@
-package com.itheima.aspect;
+package com.itheima.system.log.aspect;
 
-import com.itheima.annotation.LogOperation;
-import com.itheima.mapper.EmpMapper;
-import com.itheima.mapper.OperateLogMapper;
-import com.itheima.entity.Emp;
-import com.itheima.entity.OperateLog;
-import com.itheima.context.BaseContext;
+import com.itheima.system.log.annotation.LogOperation;
+import com.itheima.system.emp.mapper.EmpMapper;
+import com.itheima.system.log.mapper.OperateLogMapper;
+import com.itheima.system.emp.entity.Emp;
+import com.itheima.system.log.entity.OperateLog;
+import com.itheima.common.context.BaseContext;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -23,7 +23,7 @@ public class OperationLogAspect {
     @Autowired
     private OperateLogMapper operateLogMapper;
 
-    @Around("@annotation(com.itheima.annotation.LogOperation)")
+    @Around("@annotation(com.itheima.system.log.annotation.LogOperation)")
     public Object logOperation(ProceedingJoinPoint proceedingJoinPoint) throws Throwable {
 
         long startTime = System.currentTimeMillis();

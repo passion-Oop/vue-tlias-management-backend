@@ -21,4 +21,7 @@ public interface ReportMapper {
 
     /** 写分数 */
     void updateScore(Report report);
+
+    /** 某个批次下已有多少份报告（删批次前拦一道） */
+    int countByAssignmentId(Long assignmentId);
 }

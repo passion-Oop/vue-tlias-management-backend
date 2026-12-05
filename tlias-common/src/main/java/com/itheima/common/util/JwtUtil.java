@@ -1,4 +1,4 @@
-package com.itheima.utils;
+package com.itheima.common.util;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

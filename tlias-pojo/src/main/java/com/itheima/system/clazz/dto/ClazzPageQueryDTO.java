@@ -1,4 +1,4 @@
-package com.itheima.dto;
+package com.itheima.system.clazz.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

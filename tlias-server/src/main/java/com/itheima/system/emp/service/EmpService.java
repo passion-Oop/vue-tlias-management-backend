@@ -1,9 +1,9 @@
-package com.itheima.service;
+package com.itheima.system.emp.service;
 
-import com.itheima.entity.Emp;
-import com.itheima.dto.EmpPageQueryDTO;
-import com.itheima.vo.LoginVO;
-import com.itheima.result.PageResult;
+import com.itheima.system.emp.entity.Emp;
+import com.itheima.system.emp.dto.EmpPageQueryDTO;
+import com.itheima.system.auth.vo.LoginVO;
+import com.itheima.common.result.PageResult;
 
 import java.util.List;
 

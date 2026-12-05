@@ -1,4 +1,4 @@
-package com.itheima.context;
+package com.itheima.common.context;
 
 public class BaseContext {
 

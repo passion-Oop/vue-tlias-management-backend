@@ -1,7 +1,7 @@
-package com.itheima.filter;
+package com.itheima.common.security;
 
-import com.itheima.context.BaseContext;
-import com.itheima.utils.JwtUtil;
+import com.itheima.common.context.BaseContext;
+import com.itheima.common.util.JwtUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;

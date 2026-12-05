@@ -1,4 +1,4 @@
-package com.itheima.entity;
+package com.itheima.system.log.entity;
 
 import lombok.Data;
 import java.time.LocalDateTime;

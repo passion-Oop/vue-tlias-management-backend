@@ -41,4 +41,8 @@
         LIMIT #{limit}
     </select>
 
+    <select id="countStudents" resultType="int">
+        SELECT COUNT(*) FROM student WHERE clazz_id = #{clazzId}
+    </select>
+
 </mapper>

@@ -1,7 +1,7 @@
 package com.itheima.grader.service;
 
-import com.itheima.grader.common.BizException;
-import com.itheima.grader.common.ResultCode;
+import com.itheima.common.exception.BizException;
+import com.itheima.common.result.ResultCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

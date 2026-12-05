@@ -1,11 +1,11 @@
-package com.itheima.service.impl;
+package com.itheima.system.report.service.impl;
 
-import com.itheima.mapper.ClazzMapper;
-import com.itheima.mapper.StudentMapper;
-import com.itheima.mapper.EmpMapper;
-import com.itheima.vo.ClazzOptionVO;
-import com.itheima.vo.JobOptionVO;
-import com.itheima.service.ReportService;
+import com.itheima.system.clazz.mapper.ClazzMapper;
+import com.itheima.system.student.mapper.StudentMapper;
+import com.itheima.system.emp.mapper.EmpMapper;
+import com.itheima.system.report.vo.ClazzOptionVO;
+import com.itheima.system.report.vo.JobOptionVO;
+import com.itheima.system.report.service.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

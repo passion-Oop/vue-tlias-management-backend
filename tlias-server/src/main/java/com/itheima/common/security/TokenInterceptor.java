@@ -1,6 +1,6 @@
-package com.itheima.interceptor;
+package com.itheima.common.security;
 
-import com.itheima.utils.JwtUtil;
+import com.itheima.common.util.JwtUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;

@@ -1,9 +1,9 @@
-package com.itheima.service;
+package com.itheima.system.student.service;
 
-import com.itheima.entity.Clazz;
-import com.itheima.result.PageResult;
-import com.itheima.entity.Student;
-import com.itheima.dto.StudentPageQueryDTO;
+import com.itheima.system.clazz.entity.Clazz;
+import com.itheima.common.result.PageResult;
+import com.itheima.system.student.entity.Student;
+import com.itheima.system.student.dto.StudentPageQueryDTO;
 
 
 public interface StudentService {

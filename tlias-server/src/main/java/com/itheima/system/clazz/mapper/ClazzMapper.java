@@ -1,7 +1,7 @@
-package com.itheima.mapper;
+package com.itheima.system.clazz.mapper;
 
-import com.itheima.entity.Clazz;
-import com.itheima.dto.ClazzPageQueryDTO;
+import com.itheima.system.clazz.entity.Clazz;
+import com.itheima.system.clazz.dto.ClazzPageQueryDTO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;

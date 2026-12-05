@@ -1,4 +1,4 @@
-package com.itheima.grader.common;
+package com.itheima.common.result;
 
 import lombok.Getter;
 
@@ -8,6 +8,12 @@ import lombok.Getter;
 @Getter
 public enum ResultCode {
 
+    /** 教学模块沿用旧约定：code=1 成功 */
+    LEGACY_SUCCESS(1, "success"),
+    /** 失败统一 code=0 */
+    ERROR(0, "错误"),
+
+    /** 批改模块约定：code=200 成功 */
     SUCCESS(200, "操作成功"),
 
     PARAM_ERROR(400, "参数错误"),

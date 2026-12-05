@@ -21,4 +21,7 @@ public interface StatisticsMapper {
     /** 高频问题 Top N */
     List<Map<String, Object>> topProblems(@Param("clazzId") Long clazzId,
                                           @Param("limit") int limit);
+
+    /** 班级在册人数 */
+    Integer countStudents(@Param("clazzId") Long clazzId);
 }

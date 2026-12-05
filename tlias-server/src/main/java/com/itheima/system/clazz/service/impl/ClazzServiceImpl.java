@@ -1,12 +1,12 @@
-package com.itheima.service.impl;
+package com.itheima.system.clazz.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
-import com.itheima.mapper.ClazzMapper;
-import com.itheima.entity.Clazz;
-import com.itheima.dto.ClazzPageQueryDTO;
-import com.itheima.result.PageResult;
-import com.itheima.service.ClazzService;
+import com.itheima.system.clazz.mapper.ClazzMapper;
+import com.itheima.system.clazz.entity.Clazz;
+import com.itheima.system.clazz.dto.ClazzPageQueryDTO;
+import com.itheima.common.result.PageResult;
+import com.itheima.system.clazz.service.ClazzService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

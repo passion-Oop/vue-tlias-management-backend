@@ -1,6 +1,6 @@
-package com.itheima.mapper;
+package com.itheima.system.emp.mapper;
 
-import com.itheima.entity.EmpExpr;
+import com.itheima.system.emp.entity.EmpExpr;
 import org.apache.ibatis.annotations.Mapper;
 
 

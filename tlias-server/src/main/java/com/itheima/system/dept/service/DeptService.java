@@ -1,6 +1,6 @@
-package com.itheima.service;
+package com.itheima.system.dept.service;
 
-import com.itheima.entity.Dept;
+import com.itheima.system.dept.entity.Dept;
 
 import java.util.List;
 

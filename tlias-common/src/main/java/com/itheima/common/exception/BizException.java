@@ -1,5 +1,6 @@
-package com.itheima.grader.common;
+package com.itheima.common.exception;
 
+import com.itheima.common.result.ResultCode;
 import lombok.Getter;
 
 /**

@@ -1,7 +1,7 @@
-package com.itheima.mapper;
+package com.itheima.system.student.mapper;
 
-import com.itheima.entity.Student;
-import com.itheima.dto.StudentPageQueryDTO;
+import com.itheima.system.student.entity.Student;
+import com.itheima.system.student.dto.StudentPageQueryDTO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;

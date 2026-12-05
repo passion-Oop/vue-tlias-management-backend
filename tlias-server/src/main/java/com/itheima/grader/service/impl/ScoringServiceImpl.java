@@ -78,8 +78,8 @@ public class ScoringServiceImpl implements ScoringService {
 
         } catch (Exception e) {
             log.error("评分失败 reportId={}", reportId, e);
-            throw new com.itheima.grader.common.BizException(
-                    com.itheima.grader.common.ResultCode.SCORING_FAILED, e.getMessage());
+            throw new com.itheima.common.exception.BizException(
+                    com.itheima.common.result.ResultCode.SCORING_FAILED, e.getMessage());
         }
     }
 

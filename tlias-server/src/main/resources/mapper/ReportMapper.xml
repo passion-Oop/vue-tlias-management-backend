@@ -49,4 +49,8 @@
         WHERE id = #{id}
     </update>
 
+    <select id="countByAssignmentId" resultType="int">
+        SELECT COUNT(*) FROM report WHERE assignment_id = #{assignmentId}
+    </select>
+
 </mapper>

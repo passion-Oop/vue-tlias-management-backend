@@ -1,4 +1,4 @@
-package com.itheima.filter;
+package com.itheima.common.web;
 
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;

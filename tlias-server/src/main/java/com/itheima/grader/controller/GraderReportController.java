@@ -1,7 +1,8 @@
 package com.itheima.grader.controller;
 
-import com.itheima.grader.common.PageResult;
-import com.itheima.grader.common.Result;
+import com.itheima.common.result.PageResult;
+import com.itheima.common.result.Result;
+import com.itheima.common.result.ResultCode;
 import com.itheima.grader.dto.PageQueryDTO;
 import com.itheima.grader.dto.UploadDTO;
 import com.itheima.grader.service.GraderReportService;
@@ -17,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
  * <p>对应接口契约 #1/#2/#3/#4。
  */
 @RestController
-@RequestMapping("/api/reports")
+@RequestMapping("/reports")
 @RequiredArgsConstructor
 public class GraderReportController {
 
@@ -26,32 +27,33 @@ public class GraderReportController {
     /** #1 上传：立刻返回 reportId，评分在后台跑 */
     @PostMapping("/upload")
     public Result<ReportVO> upload(@RequestParam("file") MultipartFile file, UploadDTO dto) {
-        return Result.success(reportService.upload(file, dto));
+        return Result.success(ResultCode.SUCCESS, reportService.upload(file, dto));
     }
 
     /** #2 查状态与分数（前端轮询这个） */
     @GetMapping("/{id}")
     public Result<ReportVO> get(@PathVariable Long id) {
-        return Result.success(reportService.getById(id));
+        return Result.success(ResultCode.SUCCESS, reportService.getById(id));
     }
 
     /** #3 查问题清单（rule_hit） */
     @GetMapping("/{id}/hits")
     public Result<ScoreDetailVO> hits(@PathVariable Long id) {
-        return Result.success(reportService.getScoreDetail(id));
+        return Result.success(ResultCode.SUCCESS, reportService.getScoreDetail(id));
     }
 
     /** #4 分页列表 */
     @GetMapping("/page")
     public Result<PageResult<ReportVO>> page(PageQueryDTO query) {
-        return Result.success(reportService.page(query));
+        return Result.success(ResultCode.SUCCESS, reportService.page(query));
     }
 
     /** 重评：演示"学生改完再交一次"用 */
     @PostMapping("/{id}/rescore")
     public Result<Void> rescore(@PathVariable Long id) {
         reportService.rescore(id);
-        return Result.success();
+        return Result.success(ResultCode.SUCCESS, null);
     }
 }
+
 

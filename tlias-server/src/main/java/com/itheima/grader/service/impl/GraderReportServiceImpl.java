@@ -1,9 +1,9 @@
 package com.itheima.grader.service.impl;
 
 import com.github.pagehelper.PageHelper;
-import com.itheima.grader.common.BizException;
-import com.itheima.grader.common.PageResult;
-import com.itheima.grader.common.ResultCode;
+import com.itheima.common.exception.BizException;
+import com.itheima.common.result.PageResult;
+import com.itheima.common.result.ResultCode;
 import com.itheima.grader.dto.PageQueryDTO;
 import com.itheima.grader.dto.UploadDTO;
 import com.itheima.grader.entity.Assignment;
@@ -194,6 +194,39 @@ public class GraderReportServiceImpl implements GraderReportService {
         assignment.setCreateTime(LocalDateTime.now());
         assignmentMapper.insert(assignment);
         return assignment.getId();
+    }
+
+    @Override
+    public void updateAssignment(Long id, Assignment assignment) {
+        Assignment old = assignmentMapper.getById(id);
+        if (old == null) {
+            throw new BizException(ResultCode.PARAM_ERROR, "作业批次不存在：" + id);
+        }
+        if (assignment == null || assignment.getTitle() == null || assignment.getTitle().isBlank()) {
+            throw new BizException(ResultCode.PARAM_ERROR, "作业标题不能为空");
+        }
+        // 只认这几个字段，防止前端把 id/createTime 一起回传改坏数据
+        old.setTitle(assignment.getTitle());
+        old.setCourseName(assignment.getCourseName());
+        old.setClazzId(assignment.getClazzId());
+        old.setRuleset(assignment.getRuleset() == null || assignment.getRuleset().isBlank()
+                ? "default" : assignment.getRuleset());
+        old.setDeadline(assignment.getDeadline());
+        assignmentMapper.update(old);
+    }
+
+    @Override
+    public void deleteAssignment(Long id) {
+        Assignment old = assignmentMapper.getById(id);
+        if (old == null) {
+            throw new BizException(ResultCode.PARAM_ERROR, "作业批次不存在：" + id);
+        }
+        int count = reportMapper.countByAssignmentId(id);
+        if (count > 0) {
+            throw new BizException(ResultCode.PARAM_ERROR,
+                    "该批次下已有 " + count + " 份报告，先删报告再删批次");
+        }
+        assignmentMapper.deleteById(id);
     }
 
     private ReportVO toVO(Report r) {

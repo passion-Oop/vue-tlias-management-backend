@@ -1,6 +1,6 @@
-package com.itheima.mapper;
+package com.itheima.system.dept.mapper;
 
-import com.itheima.entity.Dept;
+import com.itheima.system.dept.entity.Dept;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;

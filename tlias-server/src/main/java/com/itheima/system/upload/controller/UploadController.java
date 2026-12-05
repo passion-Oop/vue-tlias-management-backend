@@ -1,7 +1,7 @@
-package com.itheima.controller;
+package com.itheima.system.upload.controller;
 
-import com.itheima.result.Result;
-import com.itheima.utils.AliOssUtil;
+import com.itheima.common.result.Result;
+import com.itheima.common.util.AliOssUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,7 +17,7 @@ public class UploadController {
     @Autowired
     private AliOssUtil aliyunOSSOperator;
     @PostMapping("/upload")
-    public Result upload(String name, Integer age, @RequestParam("file")MultipartFile multipartFile) throws Exception {
+    public Result<String> upload(String name, Integer age, @RequestParam("file")MultipartFile multipartFile) throws Exception {
 
         String originalFilename = multipartFile.getOriginalFilename();
 

@@ -1,9 +1,9 @@
-package com.itheima.controller;
+package com.itheima.system.dept.controller;
 
-import com.itheima.annotation.LogOperation;
-import com.itheima.entity.Dept;
-import com.itheima.result.Result;
-import com.itheima.service.DeptService;
+import com.itheima.system.log.annotation.LogOperation;
+import com.itheima.system.dept.entity.Dept;
+import com.itheima.common.result.Result;
+import com.itheima.system.dept.service.DeptService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;

@@ -1,7 +1,7 @@
-package com.itheima.service;
+package com.itheima.system.log.service;
 
-import com.itheima.entity.OperateLog;
-import com.itheima.result.PageResult;
+import com.itheima.system.log.entity.OperateLog;
+import com.itheima.common.result.PageResult;
 
 public interface OperateLogService {
 

@@ -1,9 +1,9 @@
-package com.itheima.controller;
+package com.itheima.system.report.controller;
 
-import com.itheima.vo.ClazzOptionVO;
-import com.itheima.vo.JobOptionVO;
-import com.itheima.result.Result;
-import com.itheima.service.ReportService;
+import com.itheima.system.report.vo.ClazzOptionVO;
+import com.itheima.system.report.vo.JobOptionVO;
+import com.itheima.common.result.Result;
+import com.itheima.system.report.service.ReportService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;

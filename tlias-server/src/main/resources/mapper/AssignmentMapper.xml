@@ -16,4 +16,18 @@
         VALUES (#{title}, #{courseName}, #{clazzId}, #{ruleset}, #{deadline}, NOW())
     </insert>
 
+    <update id="update">
+        UPDATE assignment
+        SET title       = #{title},
+            course_name = #{courseName},
+            clazz_id    = #{clazzId},
+            ruleset     = #{ruleset},
+            deadline    = #{deadline}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM assignment WHERE id = #{id}
+    </delete>
+
 </mapper>

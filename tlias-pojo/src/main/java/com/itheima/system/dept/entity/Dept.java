@@ -1,4 +1,4 @@
-package com.itheima.entity;
+package com.itheima.system.dept.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -27,6 +27,8 @@ public class RuleServiceImpl implements RuleService {
             vo.setLevel(d.getLevel());
             vo.setWeight(d.getWeight());
             vo.setMessage(d.getMessage());
+            vo.setSuggestion(d.getSuggestion());
+            vo.setBasis(d.getBasis());
             return vo;
         }).toList();
     }

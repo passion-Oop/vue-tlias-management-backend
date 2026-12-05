@@ -1,11 +1,11 @@
-package com.itheima.service.impl;
+package com.itheima.system.log.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
-import com.itheima.mapper.OperateLogMapper;
-import com.itheima.entity.OperateLog;
-import com.itheima.result.PageResult;
-import com.itheima.service.OperateLogService;
+import com.itheima.system.log.mapper.OperateLogMapper;
+import com.itheima.system.log.entity.OperateLog;
+import com.itheima.common.result.PageResult;
+import com.itheima.system.log.service.OperateLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?><!DOCTYPE mapper
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.itheima.mapper.ClazzMapper">
+<mapper namespace="com.itheima.system.clazz.mapper.ClazzMapper">
     <insert id="insert">
         INSERT INTO clazz(name, room, end_date, begin_date, master_id, subject, create_time, update_time)
                 VALUE (#{name}, #{room}, #{beginDate}, #{endDate}, #{masterId}, #{subject}, #{createTime}, #{updateTime})
@@ -33,7 +33,7 @@
                 WHEN clazz_id = 6 THEN 'JavaEE就业167期'
                 else '其他' end) name, count(*) value FROM student GROUP BY clazz_id;
     </select>
-    <select id="list" resultType="com.itheima.entity.Clazz">
+    <select id="list" resultType="com.itheima.system.clazz.entity.Clazz">
         SELECT clazz.id,
         clazz.name,
         clazz.room,
@@ -57,10 +57,10 @@
     <select id="getClazzTotal" resultType="Long">
         select count(*) from clazz where id;
     </select>
-    <select id="getById" resultType="com.itheima.entity.Clazz">
+    <select id="getById" resultType="com.itheima.system.clazz.entity.Clazz">
         select clazz.*, e.name masterName from clazz join tlias.emp e on e.id = clazz.master_id where clazz.id = #{id}
     </select>
-    <select id="findAll" resultType="com.itheima.entity.Clazz">
+    <select id="findAll" resultType="com.itheima.system.clazz.entity.Clazz">
         select * from clazz
     </select>
 </mapper>

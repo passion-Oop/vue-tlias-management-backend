@@ -1,6 +1,6 @@
-package com.itheima.service;
+package com.itheima.system.log.service;
 
-import com.itheima.entity.EmpLog;
+import com.itheima.system.log.entity.EmpLog;
 
 public interface EmpLogService {
 

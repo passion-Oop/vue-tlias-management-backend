@@ -1,4 +1,4 @@
-package com.itheima.interceptor;
+package com.itheima.common.web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

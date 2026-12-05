@@ -1,7 +1,7 @@
-package com.itheima.mapper;
+package com.itheima.system.emp.mapper;
 
-import com.itheima.entity.Emp;
-import com.itheima.dto.EmpPageQueryDTO;
+import com.itheima.system.emp.entity.Emp;
+import com.itheima.system.emp.dto.EmpPageQueryDTO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 

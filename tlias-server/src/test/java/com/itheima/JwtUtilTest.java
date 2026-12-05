@@ -1,6 +1,6 @@
 package com.itheima;
 
-import com.itheima.utils.JwtUtil;
+import com.itheima.common.util.JwtUtil;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.Test;
 

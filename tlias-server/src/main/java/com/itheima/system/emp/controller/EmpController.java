@@ -1,11 +1,11 @@
-package com.itheima.controller;
+package com.itheima.system.emp.controller;
 
-import com.itheima.annotation.LogOperation;
-import com.itheima.entity.Emp;
-import com.itheima.dto.EmpPageQueryDTO;
-import com.itheima.result.PageResult;
-import com.itheima.result.Result;
-import com.itheima.service.EmpService;
+import com.itheima.system.log.annotation.LogOperation;
+import com.itheima.system.emp.entity.Emp;
+import com.itheima.system.emp.dto.EmpPageQueryDTO;
+import com.itheima.common.result.PageResult;
+import com.itheima.common.result.Result;
+import com.itheima.system.emp.service.EmpService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
