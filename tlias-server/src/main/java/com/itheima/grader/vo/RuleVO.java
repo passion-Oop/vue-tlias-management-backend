@@ -1,6 +1,7 @@
 package com.itheima.grader.vo;
 
 import com.itheima.grader.engine.RuleLevel;
+import lombok.Builder;
 import lombok.Data;
 
 /**
@@ -8,6 +9,7 @@ import lombok.Data;
  * 这比任何文案都能证明"规则是可配置的"。
  */
 @Data
+@Builder
 public class RuleVO {
 
     private String id;
