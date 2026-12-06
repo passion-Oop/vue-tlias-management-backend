@@ -39,6 +39,7 @@ aliyun:
     bucketName: java-ai-0221
     region: cn-shanghai
 
+
 # ==================== 报告批改模块（grader） ====================
 
 # 上传的报告落盘目录
@@ -60,4 +61,20 @@ maas:
   read-timeout: 60000
   retry: 1
 
+# 华为云：DSC 图片暗水印 + OBS 对象存储
+huawei:
+  oss:
+    # DSC 区域，不是域名；DSC 实际会访问 https://sdg.<region>.myhuaweicloud.com
+    region: cn-north-4
+    # OBS 访问域名；留空则按 region 拼成 https://obs.<region>.myhuaweicloud.com
+    endpoint: ${HUAWEICLOUD_OBS_ENDPOINT:https://obs.cn-north-4.myhuaweicloud.com}
+    # OBS 桶名（桶策略需为「公共读」，否则返回的 URL 无法直接访问）
+    bucket-name: ${HUAWEICLOUD_OBS_BUCKET:}
+    # 控制台「我的凭证 → API 凭证 → 项目列表」中对应区域的 32 位项目 ID
+    project-id: ${HUAWEICLOUD_PROJECT_ID:}
+    # 文字暗水印：1~32 位数字或英文大小写字母，按需改成学号/报告编号等
+    blind-watermark: ${HUAWEICLOUD_BLIND_WATERMARK:20240101}
+    # AK/SK 优先取这里，留空则回退到环境变量 HUAWEICLOUD_SDK_AK / HUAWEICLOUD_SDK_SK
+    ak: ${HUAWEICLOUD_SDK_AK:}
+    sk: ${HUAWEICLOUD_SDK_SK:}
 

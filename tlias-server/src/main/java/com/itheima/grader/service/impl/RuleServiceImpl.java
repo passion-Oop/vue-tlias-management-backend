@@ -19,17 +19,18 @@ public class RuleServiceImpl implements RuleService {
 
     @Override
     public List<RuleVO> listAll() {
-        return ruleLoader.getAll().stream().map(d -> {
-            RuleVO vo = new RuleVO();
-            vo.setId(d.getId());
-            vo.setName(d.getName());
-            vo.setChecker(d.getChecker());
-            vo.setLevel(d.getLevel());
-            vo.setWeight(d.getWeight());
-            vo.setMessage(d.getMessage());
-            vo.setSuggestion(d.getSuggestion());
-            vo.setBasis(d.getBasis());
-            return vo;
-        }).toList();
+        return ruleLoader.getAll().stream().map(d ->
+                RuleVO.builder()
+                        .id(d.getId())
+                        .name(d.getName())
+                        .checker(d.getChecker())
+                        .level(d.getLevel())
+                        .weight(d.getWeight())
+                        .message(d.getMessage())
+                        .suggestion(d.getSuggestion())
+                        .basis(d.getBasis())
+                        .build()
+        ).toList();
     }
 }
+

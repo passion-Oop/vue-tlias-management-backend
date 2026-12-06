@@ -1,5 +1,6 @@
 package com.itheima.grader.vo;
 
+import lombok.Builder;
 import lombok.Data;
 
 import java.util.ArrayList;

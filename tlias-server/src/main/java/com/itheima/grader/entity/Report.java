@@ -1,5 +1,6 @@
 package com.itheima.grader.entity;
 
+import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDateTime;

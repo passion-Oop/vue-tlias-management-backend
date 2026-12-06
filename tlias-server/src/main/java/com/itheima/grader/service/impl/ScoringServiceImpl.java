@@ -61,7 +61,7 @@ public class ScoringServiceImpl implements ScoringService {
             List<RuleResult> hits = ruleEngine.run(doc);
             long t2 = System.currentTimeMillis();
 
-            // ③ 语义评分：调 MaaS，慢，失败要能降级
+            // ③ 语义评分：调 Maas，慢，失败要能降级
             AiScore ai = semanticScorer.score(doc);
             long t3 = System.currentTimeMillis();
 

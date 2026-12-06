@@ -36,6 +36,8 @@
         <activation.version>1.1.1</activation.version>
         <jaxb-runtime.version>2.3.3</jaxb-runtime.version>
         <poi.version>5.2.5</poi.version>
+        <huaweicloud.sdk.version>3.1.225</huaweicloud.sdk.version>
+        <huaweicloud.obs.version>3.24.3</huaweicloud.obs.version>
     </properties>
 
     <dependencyManagement>
@@ -117,6 +119,37 @@
                 <artifactId>poi-ooxml-full</artifactId>
                 <version>${poi.version}</version>
             </dependency>
+
+            <!-- 华为云 SDK：按需引入单模块，避免 sdk-all 聚合包版本不一致 -->
+            <dependency>
+                <groupId>com.huaweicloud.sdk</groupId>
+                <artifactId>huaweicloud-sdk-dsc</artifactId>
+                <version>${huaweicloud.sdk.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.huaweicloud.sdk</groupId>
+                <artifactId>huaweicloud-sdk-vpc</artifactId>
+                <version>${huaweicloud.sdk.version}</version>
+            </dependency>
+            <!-- 华为云对象存储 OBS（独立的 esdk，不随 huaweicloud-sdk 版本走） -->
+            <dependency>
+                <groupId>com.huaweicloud</groupId>
+                <artifactId>esdk-obs-java</artifactId>
+                <version>${huaweicloud.obs.version}</version>
+                <exclusions>
+                    <!-- 排除自带 log4j-core，统一交给 Spring Boot 的 log4j-to-slf4j 桥接 -->
+                    <exclusion>
+                        <groupId>org.apache.logging.log4j</groupId>
+                        <artifactId>log4j-core</artifactId>
+                    </exclusion>
+                    <!-- 华为 SDK 统一使用 okhttp-jvm 5.x，避免与 OBS 自带的 4.12.0 重复 -->
+                    <exclusion>
+                        <groupId>com.squareup.okhttp3</groupId>
+                        <artifactId>okhttp</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 

@@ -19,6 +19,7 @@ import com.itheima.grader.vo.ReportVO;
 import com.itheima.grader.vo.ScoreDetailVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -124,14 +125,9 @@ public class GraderReportServiceImpl implements GraderReportService {
         if (report == null) {
             throw new BizException(ResultCode.PARAM_ERROR, "报告不存在：" + id);
         }
-        ScoreDetailVO vo = new ScoreDetailVO();
-        vo.setReportId(report.getId());
-        vo.setTotalScore(report.getTotalScore());
-        vo.setFormatScore(report.getFormatScore());
-        vo.setContentScore(report.getContentScore());
-        vo.setInnovationScore(report.getInnovationScore());
-        vo.setLogicScore(report.getLogicScore());
-        vo.setAiComment(report.getAiComment());
+
+        ScoreDetailVO scoreDetailVO = new ScoreDetailVO();
+        BeanUtils.copyProperties(report, scoreDetailVO);
 
         List<RuleHit> hits = ruleHitMapper.listByReportId(id);
         List<ScoreDetailVO.HitVO> list = new ArrayList<>(hits.size());
@@ -147,8 +143,8 @@ public class GraderReportServiceImpl implements GraderReportService {
             hv.setSuggestion(h.getSuggestion());
             list.add(hv);
         }
-        vo.setHits(list);
-        return vo;
+        scoreDetailVO.setHits(list);
+        return scoreDetailVO;
     }
 
     @Override
