@@ -55,7 +55,7 @@
         </where>
     </select>
     <select id="getClazzTotal" resultType="Long">
-        select count(*) from clazz where id;
+        select count(*) from clazz where id = #{id};
     </select>
     <select id="getById" resultType="com.itheima.system.clazz.entity.Clazz">
         select clazz.*, e.name masterName from clazz join tlias.emp e on e.id = clazz.master_id where clazz.id = #{id}
