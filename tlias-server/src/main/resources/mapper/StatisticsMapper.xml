@@ -6,7 +6,7 @@
     <select id="summary" resultType="java.util.Map">
         SELECT COUNT(*)                AS scoredCount,
                IFNULL(AVG(total_score), 0) AS avgScore,
-               SUM(CASE WHEN total_score >= 60 THEN 1 ELSE 0 END) AS passCount
+               SUM(IF(total_score >= 60, 1, 0)) AS passCount
         FROM report
         WHERE status = '2'
           AND assignment_id IN (SELECT id FROM assignment WHERE clazz_id = #{clazzId})

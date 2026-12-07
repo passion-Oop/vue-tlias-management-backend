@@ -9,7 +9,10 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * 规则清单服务：直接读 RuleLoader 里已加载的定义，不查库。
+ * 规则清单服务（骨架）。
+ *
+ * <p>规则来自 RuleLoader（启动时读取 rules.yaml），不查库。
+ * 把 RuleDefinition 转成前端需要的 RuleVO。
  */
 @Service
 @RequiredArgsConstructor
@@ -19,18 +22,8 @@ public class RuleServiceImpl implements RuleService {
 
     @Override
     public List<RuleVO> listAll() {
-        return ruleLoader.getAll().stream().map(d ->
-                RuleVO.builder()
-                        .id(d.getId())
-                        .name(d.getName())
-                        .checker(d.getChecker())
-                        .level(d.getLevel())
-                        .weight(d.getWeight())
-                        .message(d.getMessage())
-                        .suggestion(d.getSuggestion())
-                        .basis(d.getBasis())
-                        .build()
-        ).toList();
+        // TODO ruleLoader.getAll()
+        // TODO 逐条转 RuleVO：id / name / checker / level / weight / message / suggestion / basis
+        throw new UnsupportedOperationException("TODO: 实现 listAll");
     }
 }
-

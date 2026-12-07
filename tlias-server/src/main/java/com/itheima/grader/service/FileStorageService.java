@@ -26,7 +26,7 @@ public class FileStorageService {
     /** 存盘，返回绝对路径，路径会写进 report.file_path 
      * @throws IOException */
     public String save(MultipartFile multipartFile) throws IOException {
-
+        log.info("文件上传：{}", multipartFile.getOriginalFilename());
         String originFileName = multipartFile.getName();
         String url = null;
             url = huaweiOssUtil.uploadToObs(multipartFile.getBytes(), originFileName);

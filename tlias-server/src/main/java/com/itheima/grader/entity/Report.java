@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
  * 失败必须保留原因（errorMsg），否则"为什么没出分"永远查不出来。
  */
 @Data
+@Builder
 public class Report {
 
     public static final String STATUS_WAIT = "0";

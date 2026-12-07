@@ -1,6 +1,5 @@
 package com.itheima.grader.service.impl;
 
-import com.github.pagehelper.PageHelper;
 import com.itheima.common.exception.BizException;
 import com.itheima.common.result.PageResult;
 import com.itheima.common.result.ResultCode;
@@ -8,7 +7,6 @@ import com.itheima.grader.dto.PageQueryDTO;
 import com.itheima.grader.dto.UploadDTO;
 import com.itheima.grader.entity.Assignment;
 import com.itheima.grader.entity.Report;
-import com.itheima.grader.entity.RuleHit;
 import com.itheima.grader.mapper.AssignmentMapper;
 import com.itheima.grader.mapper.ReportMapper;
 import com.itheima.grader.mapper.RuleHitMapper;
@@ -19,21 +17,24 @@ import com.itheima.grader.vo.ReportVO;
 import com.itheima.grader.vo.ScoreDetailVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 报告业务实现。M4 业务层的主体，照 tlias 的 EmpServiceImpl 抄。
+ * 报告业务实现（骨架）。
  *
- * <p>抄法：把 Employee 换成 Report、DeptMapper 换成 ReportMapper，
- * 分页逻辑（PageHelper.startPage）原样保留。
+ * <p>方法体留空，按每个方法的 TODO 自己实现。目标：
+ * <ul>
+ *   <li>上传：校验 → 落盘 → 入库（status=0）→ 异步评分 → 立刻返回</li>
+ *   <li>查询：详情 / 命中明细 / 分页</li>
+ *   <li>重评：清空旧命中 → 状态重置 → 再跑一次</li>
+ *   <li>作业批次：列表 / 新建 / 修改 / 删除（仅空批次可删）</li>
+ * </ul>
  */
 @Slf4j
 @Service
@@ -47,209 +48,88 @@ public class GraderReportServiceImpl implements GraderReportService {
     private final RuleHitMapper ruleHitMapper;
 
     @Override
-    public ReportVO upload(MultipartFile file, UploadDTO dto) {
-        // ① 校验：空文件、后缀不是 .docx
-        if (file == null || file.isEmpty()) {
-            throw new BizException(ResultCode.FILE_EMPTY);
-        }
-        String name = file.getOriginalFilename();
-        if (name == null || !name.toLowerCase().endsWith(".docx")) {
-            throw new BizException(ResultCode.FILE_TYPE_ERROR);
-        }
-        if (dto == null || dto.getAssignmentId() == null) {
-            throw new BizException(ResultCode.PARAM_ERROR, "缺少 assignmentId");
-        }
-        Assignment assignment = assignmentMapper.getById(dto.getAssignmentId());
-        if (assignment == null) {
-            throw new BizException(ResultCode.PARAM_ERROR,
-                    "作业批次不存在：" + dto.getAssignmentId());
-        }
+    @Transactional
+    public ReportVO upload(MultipartFile multipartFile, UploadDTO uploadDTO) {
 
-        // ② 存盘
-        String path = null;
-        try {
-            path = fileStorageService.save(file);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-        // ③ 落库：状态 0 = 待评
-        Report report = new Report();
-        report.setAssignmentId(dto.getAssignmentId());
-        report.setStudentName(dto.getStudentName());
-        report.setStudentNo(dto.getStudentNo());
-        report.setFileName(name);
-        report.setFilePath(path);
-        report.setFileSize(file.getSize());
-        report.setStatus("0");
-        report.setCreateTime(LocalDateTime.now());
-        reportMapper.insert(report);
-        log.info("报告已入库 id={} 学生={}", report.getId(), dto.getStudentName());
-
-        // ④ 异步评分：立刻返回 reportId，前端轮询 /api/reports/{id}
-        asyncScore(report.getId(), path);
-
-        ReportVO vo = toVO(report);
-        vo.setStatus("评分中");
-        return vo;
+        throw new UnsupportedOperationException("TODO: 实现 upload");
     }
 
     /**
-     * 异步评分。注意：这个方法必须放在另一个 Bean 里，或者由接口调用进来，
-     * 否则 @Async 不生效（同类内部调用走不到代理）。
+     * 异步评分入口（骨架）。
      *
-     * <p>这里的调用方是 upload()，虽然同类，但 upload 是接口方法、
-     * 且本类的代理在容器里，所以 @Async 生效（Spring 通过 this 调用时看的是代理对象）。
-     * 真踩坑的场景是 controller 直接 new 出来的对象。
+     * <p>提示：{@code @Async} 只有通过 Spring 代理调用才生效，同类内部 this 调用不会异步。
+     * 评分失败时把 report.status 改成 "3"，并把异常信息截断后写入 errorMsg。
      */
     @Async("scoringExecutor")
     public void asyncScore(Long reportId, String filePath) {
-        try {
-            scoringService.score(reportId, filePath);
-        } catch (Exception e) {
-            log.error("异步评分失败 reportId={}", reportId, e);
-            Report fail = new Report();
-            fail.setId(reportId);
-            fail.setStatus("3");
-            fail.setErrorMsg(trim(e.getMessage(), 500));
-            reportMapper.updateStatus(fail);
-        }
+        ScoreDetailVO scoreDetailVO = scoringService.score(reportId, filePath);
+        // TODO 调 scoringService.score(reportId, filePath)
+        // TODO catch 异常：updateStatus(status="3", errorMsg 截断 500 字)
+        throw new UnsupportedOperationException("TODO: 实现 asyncScore");
     }
 
     @Override
     public ReportVO getById(Long id) {
-        Report report = reportMapper.getById(id);
-        if (report == null) {
-            throw new BizException(ResultCode.PARAM_ERROR, "报告不存在：" + id);
-        }
-        return toVO(report);
+        // TODO reportMapper.getById(id)
+        // TODO 不存在 → BizException(ResultCode.PARAM_ERROR, "报告不存在：" + id)
+        // TODO 转 ReportVO 返回
+        throw new UnsupportedOperationException("TODO: 实现 getById");
     }
 
     @Override
     public ScoreDetailVO getScoreDetail(Long id) {
-        Report report = reportMapper.getById(id);
-        if (report == null) {
-            throw new BizException(ResultCode.PARAM_ERROR, "报告不存在：" + id);
-        }
-
-        ScoreDetailVO scoreDetailVO = new ScoreDetailVO();
-        BeanUtils.copyProperties(report, scoreDetailVO);
-
-        List<RuleHit> hits = ruleHitMapper.listByReportId(id);
-        List<ScoreDetailVO.HitVO> list = new ArrayList<>(hits.size());
-        for (RuleHit h : hits) {
-            ScoreDetailVO.HitVO hv = new ScoreDetailVO.HitVO();
-            hv.setRuleId(h.getRuleId());
-            hv.setRuleName(h.getRuleName());
-            hv.setLevel(h.getLevel());
-            hv.setLocation(h.getLocation());
-            hv.setActual(h.getActual());
-            hv.setExpected(h.getExpected());
-            hv.setMessage(h.getMessage());
-            hv.setSuggestion(h.getSuggestion());
-            list.add(hv);
-        }
-        scoreDetailVO.setHits(list);
-        return scoreDetailVO;
+        // TODO 先查 report，不存在抛错
+        // TODO Report 属性拷到 ScoreDetailVO（BeanUtils.copyProperties 可用）
+        // TODO ruleHitMapper.listByReportId(id) → 逐条转 ScoreDetailVO.HitVO
+        // TODO 把 hits 放回 ScoreDetailVO 返回
+        throw new UnsupportedOperationException("TODO: 实现 getScoreDetail");
     }
 
     @Override
     public PageResult<ReportVO> page(PageQueryDTO query) {
-        PageQueryDTO q = query == null ? new PageQueryDTO() : query;
-        PageHelper.startPage(q.getPage(), q.getSize());
-        List<Report> rows = reportMapper.page(q);
-        com.github.pagehelper.Page<Report> p = (com.github.pagehelper.Page<Report>) rows;
-        List<ReportVO> vos = new ArrayList<>(rows.size());
-        for (Report r : rows) {
-            vos.add(toVO(r));
-        }
-        return PageResult.of(p.getTotal(), vos);
+        // TODO query 为 null 时给默认值，避免 NPE
+        // TODO PageHelper.startPage(page, size)
+        // TODO reportMapper.page(query)，强转 Page<Report> 取 total
+        // TODO 逐条转 ReportVO，return PageResult.of(total, vos)
+        throw new UnsupportedOperationException("TODO: 实现 page");
     }
 
     @Override
     public void rescore(Long id) {
-        Report report = reportMapper.getById(id);
-        if (report == null) {
-            throw new BizException(ResultCode.PARAM_ERROR, "报告不存在：" + id);
-        }
-        ruleHitMapper.deleteByReportId(id);
-        Report reset = new Report();
-        reset.setId(id);
-        reset.setStatus("0");
-        reportMapper.updateStatus(reset);
-        asyncScore(id, report.getFilePath());
+        // TODO 查 report，不存在抛错
+        // TODO ruleHitMapper.deleteByReportId(id)
+        // TODO status 重置为 "0" 并更新
+        // TODO 再次 asyncScore(id, report.getFilePath())
+        throw new UnsupportedOperationException("TODO: 实现 rescore");
     }
 
     @Override
     public List<Assignment> listAssignments() {
-        return assignmentMapper.list();
+        // TODO assignmentMapper.list()
+        throw new UnsupportedOperationException("TODO: 实现 listAssignments");
     }
 
     @Override
     public Long createAssignment(Assignment assignment) {
-        if (assignment == null || assignment.getTitle() == null || assignment.getTitle().isBlank()) {
-            throw new BizException(ResultCode.PARAM_ERROR, "作业标题不能为空");
-        }
-        if (assignment.getRuleset() == null || assignment.getRuleset().isBlank()) {
-            assignment.setRuleset("default");
-        }
-        assignment.setCreateTime(LocalDateTime.now());
-        assignmentMapper.insert(assignment);
-        return assignment.getId();
+        // TODO 校验 title 非空
+        // TODO ruleset 为空时默认 "default"
+        // TODO createTime=now，insert，返回生成的主键 id
+        throw new UnsupportedOperationException("TODO: 实现 createAssignment");
     }
 
     @Override
     public void updateAssignment(Long id, Assignment assignment) {
-        Assignment old = assignmentMapper.getById(id);
-        if (old == null) {
-            throw new BizException(ResultCode.PARAM_ERROR, "作业批次不存在：" + id);
-        }
-        if (assignment == null || assignment.getTitle() == null || assignment.getTitle().isBlank()) {
-            throw new BizException(ResultCode.PARAM_ERROR, "作业标题不能为空");
-        }
-        // 只认这几个字段，防止前端把 id/createTime 一起回传改坏数据
-        old.setTitle(assignment.getTitle());
-        old.setCourseName(assignment.getCourseName());
-        old.setClazzId(assignment.getClazzId());
-        old.setRuleset(assignment.getRuleset() == null || assignment.getRuleset().isBlank()
-                ? "default" : assignment.getRuleset());
-        old.setDeadline(assignment.getDeadline());
-        assignmentMapper.update(old);
+        // TODO 先查旧记录，不存在抛错；再校验 title
+        // TODO 只更新 title / courseName / clazzId / ruleset / deadline，
+        //      不要用前端回传的 id / createTime 覆盖旧值
+        throw new UnsupportedOperationException("TODO: 实现 updateAssignment");
     }
 
     @Override
     public void deleteAssignment(Long id) {
-        Assignment old = assignmentMapper.getById(id);
-        if (old == null) {
-            throw new BizException(ResultCode.PARAM_ERROR, "作业批次不存在：" + id);
-        }
-        int count = reportMapper.countByAssignmentId(id);
-        if (count > 0) {
-            throw new BizException(ResultCode.PARAM_ERROR,
-                    "该批次下已有 " + count + " 份报告，先删报告再删批次");
-        }
-        assignmentMapper.deleteById(id);
-    }
-
-    private ReportVO toVO(Report r) {
-        ReportVO vo = new ReportVO();
-        vo.setId(r.getId());
-        vo.setAssignmentId(r.getAssignmentId());
-        vo.setStudentName(r.getStudentName());
-        vo.setStudentNo(r.getStudentNo());
-        vo.setFileName(r.getFileName());
-        vo.setStatus(r.getStatus());
-        vo.setTotalScore(r.getTotalScore());
-        vo.setFormatScore(r.getFormatScore());
-        vo.setContentScore(r.getContentScore());
-        vo.setCreateTime(r.getCreateTime());
-        vo.setScoreTime(r.getScoreTime());
-        return vo;
-    }
-
-    private static String trim(String s, int max) {
-        if (s == null) {
-            return null;
-        }
-        return s.length() <= max ? s : s.substring(0, max);
+        // TODO 查批次，不存在抛错
+        // TODO reportMapper.countByAssignmentId(id) > 0 → 拒绝删除，提示先删报告
+        // TODO assignmentMapper.deleteById(id)
+        throw new UnsupportedOperationException("TODO: 实现 deleteAssignment");
     }
 }
