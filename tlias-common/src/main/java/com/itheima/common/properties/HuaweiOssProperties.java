@@ -18,7 +18,7 @@ public class HuaweiOssProperties {
     private String region;
 
     /**
-     * OBS 访问域名，例如 https://obs.cn-north-4.myhuaweicloud.com。
+     * OBS 访问域名，例如 <a href="https://obs.cn-north-4.myhuaweicloud.com">华为云</a>。<br>
      * 留空时根据 region 自动拼成 https://obs.{region}.myhuaweicloud.com
      */
     private String endpoint;

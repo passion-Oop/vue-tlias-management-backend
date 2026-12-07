@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j 
 public class GlobalExceptionHandler {
     @ExceptionHandler 
-    public Result handleException(Exception exception){
+    public Result<String> handleException(Exception exception){
         log.error("服务端错误", exception);
         return Result.error("服务端错误");   
     }
@@ -22,13 +22,13 @@ public class GlobalExceptionHandler {
      * 这类消息是写给用户看的，原样返回，不要包装成"服务端错误"。
      */
     @ExceptionHandler
-    public Result handleBizException(com.itheima.common.exception.BizException e){
+    public Result<String> handleBizException(com.itheima.common.exception.BizException e){
         log.warn("业务异常:{}", e.getMessage());
         return Result.error(e.getMessage());
     }
 
     @ExceptionHandler 
-    public Result handleDuplicateKeyException(DuplicateKeyException duplicateKeyException){
+    public Result<String> handleDuplicateKeyException(DuplicateKeyException duplicateKeyException){
         log.error("程序发生错误:{}", String.valueOf(duplicateKeyException));
         String message = duplicateKeyException.getMessage();
         int index = message.indexOf("Duplicate entry");

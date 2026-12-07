@@ -59,11 +59,25 @@
                     <groupId>org.apache.logging.log4j</groupId>
                     <artifactId>log4j-core</artifactId>
                 </exclusion>
+                <!-- OBS 自带 okhttp 4.x + okio 3.6，会与华为 SDK 的 okhttp-jvm 5.x 冲突，统一由下方依赖提供 -->
                 <exclusion>
                     <groupId>com.squareup.okhttp3</groupId>
                     <artifactId>okhttp</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>com.squareup.okio</groupId>
+                    <artifactId>okio</artifactId>
+                </exclusion>
             </exclusions>
+        </dependency>
+        <!-- OkHttp 运行时：okhttp-jvm 5.x 必须搭配 okio-jvm 3.16.x，版本由父 POM 统一管理 -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp-jvm</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.squareup.okio</groupId>
+            <artifactId>okio-jvm</artifactId>
         </dependency>
         <!-- 阿里云 OSS -->
         <dependency>

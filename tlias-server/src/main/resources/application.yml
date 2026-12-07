@@ -69,9 +69,9 @@ huawei:
     # OBS 访问域名；留空则按 region 拼成 https://obs.<region>.myhuaweicloud.com
     endpoint: ${HUAWEICLOUD_OBS_ENDPOINT:https://obs.cn-north-4.myhuaweicloud.com}
     # OBS 桶名（桶策略需为「公共读」，否则返回的 URL 无法直接访问）
-    bucket-name: ${HUAWEICLOUD_OBS_BUCKET:}
+    bucket-name: ${HUAWEICLOUD_OBS_BUCKET:tlias-avatar}
     # 控制台「我的凭证 → API 凭证 → 项目列表」中对应区域的 32 位项目 ID
-    project-id: ${HUAWEICLOUD_PROJECT_ID:}
+    project-id: ${HUAWEICLOUD_PROJECT_ID:01a235422922735b80beef7278eed411}
     # 文字暗水印：1~32 位数字或英文大小写字母，按需改成学号/报告编号等
     blind-watermark: ${HUAWEICLOUD_BLIND_WATERMARK:20240101}
     # AK/SK 优先取这里，留空则回退到环境变量 HUAWEICLOUD_SDK_AK / HUAWEICLOUD_SDK_SK

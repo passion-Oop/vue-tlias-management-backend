@@ -2,5 +2,6 @@
     "cSpell.words": [
         "twips",
         "XWPF"
-    ]
+    ],
+    "java.configuration.updateBuildConfiguration": "interactive"
 }

@@ -24,6 +24,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,8 +66,12 @@ public class GraderReportServiceImpl implements GraderReportService {
         }
 
         // ② 存盘
-        String path = fileStorageService.save(file);
-
+        String path = null;
+        try {
+            path = fileStorageService.save(file);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         // ③ 落库：状态 0 = 待评
         Report report = new Report();
         report.setAssignmentId(dto.getAssignmentId());
