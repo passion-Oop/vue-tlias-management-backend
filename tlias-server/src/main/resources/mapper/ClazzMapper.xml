@@ -52,6 +52,9 @@
                 and #{end} >= begin_date
                 and end_date >= #{begin}
             </if>
+            <if test="teacherId != null">
+                and clazz.master_id = #{teacherId}
+            </if>
         </where>
     </select>
     <select id="getClazzTotal" resultType="Long">
@@ -60,7 +63,19 @@
     <select id="getById" resultType="com.itheima.system.clazz.entity.Clazz">
         select clazz.*, e.name masterName from clazz join tlias.emp e on e.id = clazz.master_id where clazz.id = #{id}
     </select>
+    <select id="getByIdScoped" resultType="com.itheima.system.clazz.entity.Clazz">
+        select clazz.*, e.name masterName from clazz join tlias.emp e on e.id = clazz.master_id
+        where clazz.id = #{id}
+        <if test="teacherId != null">
+            and clazz.master_id = #{teacherId}
+        </if>
+    </select>
     <select id="findAll" resultType="com.itheima.system.clazz.entity.Clazz">
         select * from clazz
+        <where>
+            <if test="teacherId != null">
+                master_id = #{teacherId}
+            </if>
+        </where>
     </select>
 </mapper>

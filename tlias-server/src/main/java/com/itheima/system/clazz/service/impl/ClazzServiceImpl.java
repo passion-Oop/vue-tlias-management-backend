@@ -2,6 +2,9 @@ package com.itheima.system.clazz.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.itheima.common.exception.BizException;
+import com.itheima.common.result.ResultCode;
+import com.itheima.common.security.DataScope;
 import com.itheima.system.clazz.mapper.ClazzMapper;
 import com.itheima.system.clazz.entity.Clazz;
 import com.itheima.system.clazz.dto.ClazzPageQueryDTO;
@@ -12,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -22,6 +26,8 @@ public class ClazzServiceImpl implements ClazzService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public PageResult<Clazz> page(ClazzPageQueryDTO clazzPageQueryDTO) {
+        // 老师只能看自己带的班；管理员/咨询师为 null，不限制
+        clazzPageQueryDTO.setTeacherId(DataScope.teacherId());
         PageHelper.startPage(clazzPageQueryDTO.getPage(), clazzPageQueryDTO.getPageSize());
         Page<Clazz> clazzList = (Page<Clazz>) clazzMapper.list(clazzPageQueryDTO);
         clazzList.forEach(clazz -> calcStatus(clazz, LocalDateTime.now()));
@@ -48,7 +54,10 @@ public class ClazzServiceImpl implements ClazzService {
 
     @Override
     public Clazz getInfo(Integer id) {
-        Clazz clazzMapperById = clazzMapper.getById(id);
+        Clazz clazzMapperById = clazzMapper.getByIdScoped(id, DataScope.teacherId());
+        if (clazzMapperById == null) {
+            throw new BizException(ResultCode.PARAM_ERROR, "班级不存在或无权访问");
+        }
         calcStatus(clazzMapperById, LocalDateTime.now());
         return clazzMapperById;
     }
@@ -65,8 +74,7 @@ public class ClazzServiceImpl implements ClazzService {
 
     @Override
     public List<Clazz> findAll() {
-            return clazzMapper.findAll();
-
+        return clazzMapper.findAll(DataScope.teacherId());
     }
 
     private void calcStatus(Clazz clazz, LocalDateTime nowTime) {

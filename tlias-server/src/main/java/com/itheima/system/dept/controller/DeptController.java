@@ -2,7 +2,9 @@ package com.itheima.system.dept.controller;
 
 import com.itheima.system.log.annotation.LogOperation;
 import com.itheima.system.dept.entity.Dept;
+import com.itheima.common.enums.Role;
 import com.itheima.common.result.Result;
+import com.itheima.common.security.RequireRole;
 import com.itheima.system.dept.service.DeptService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,7 @@ public class DeptController {
     DeptService deptService;
 
     //@RequestMapping(value = "/depts", method = RequestMethod.GET)
+    @RequireRole({Role.ADMIN, Role.TEACHER, Role.VIEWER})
     @GetMapping
     public Result list(){
         log.info("查询全部部门用户数据");
@@ -42,6 +45,7 @@ public class DeptController {
      * @方式二 利用 @RequestParam,这个注解 对 id 这个属性进行赋值
      * @return Result
      */
+    @RequireRole(Role.ADMIN)
     @LogOperation
     @DeleteMapping
     public Result delete(@RequestParam("id") Integer id){
@@ -61,6 +65,7 @@ public class DeptController {
 //        return Result.success();
 //    }
 
+    @RequireRole(Role.ADMIN)
     @LogOperation
     @PostMapping
     public Result add(@RequestBody Dept dept){
@@ -69,6 +74,7 @@ public class DeptController {
         return Result.success();
     }
 
+    @RequireRole({Role.ADMIN, Role.TEACHER, Role.VIEWER})
     @GetMapping("/{id}")
     public Result getById(@PathVariable("id") Integer id){
         log.info("根据ID查询部门{}", id);
@@ -76,6 +82,7 @@ public class DeptController {
         return Result.success(deptServiceById);
     }
 
+    @RequireRole(Role.ADMIN)
     @LogOperation
     @PutMapping
     public Result update(@RequestBody Dept dept){

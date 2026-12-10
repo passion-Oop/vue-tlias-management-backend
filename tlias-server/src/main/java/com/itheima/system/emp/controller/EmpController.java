@@ -3,8 +3,10 @@ package com.itheima.system.emp.controller;
 import com.itheima.system.log.annotation.LogOperation;
 import com.itheima.system.emp.entity.Emp;
 import com.itheima.system.emp.dto.EmpPageQueryDTO;
+import com.itheima.common.enums.Role;
 import com.itheima.common.result.PageResult;
 import com.itheima.common.result.Result;
+import com.itheima.common.security.RequireRole;
 import com.itheima.system.emp.service.EmpService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +20,7 @@ import java.util.List;
  */
 
 @Slf4j
+@RequireRole(Role.ADMIN)
 @RestController
 @RequestMapping("/emps")
 public class EmpController {
@@ -41,9 +44,18 @@ public class EmpController {
         return Result.success(pageResult);
     }
 
+    /**
+     * 查询所有员工（下拉列表用）
+     */
+    @GetMapping("/list")
+    public Result<List<Emp>> findAll(){
+        log.info("查询所有员工");
+        return Result.success(empService.findAll());
+    }
+
     @LogOperation
     @PostMapping
-    public Result save(@RequestBody Emp emp){
+    public Result<Void> save(@RequestBody Emp emp){
         log.info("新增加的员工：{}", emp);
         empService.save(emp);
         return Result.success();

@@ -11,11 +11,15 @@ import java.util.List;
 public interface EmpService {
     /**
      * 分页查询
-     * @param page 页码
-     * @param pageSize 每页记录数
+     *
      * @return 结果封装
      */
     PageResult<Emp> page(EmpPageQueryDTO empPageQueryDTO);
+
+    /**
+     * 查询所有员工（下拉列表用）
+     */
+    List<Emp> findAll();
 
 
     void save(Emp emp);

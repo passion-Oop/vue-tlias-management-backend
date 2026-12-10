@@ -26,6 +26,8 @@ public interface EmpMapper {
 
     public List<Emp> list(EmpPageQueryDTO empPageQueryDTO);
 
+    public List<Emp> findAll();
+
     public void insert(Emp emp);
 
     public void deleteByIds(@Param("ids") List<Integer> ids);

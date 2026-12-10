@@ -24,6 +24,12 @@
                 AND (student_name LIKE CONCAT('%', #{keyword}, '%')
                      OR student_no LIKE CONCAT('%', #{keyword}, '%'))
             </if>
+            <if test="teacherId != null">
+                AND assignment_id IN (
+                    SELECT a.id FROM assignment a JOIN clazz c ON c.id = a.clazz_id
+                    WHERE c.master_id = #{teacherId}
+                )
+            </if>
         </where>
         ORDER BY id DESC
     </select>

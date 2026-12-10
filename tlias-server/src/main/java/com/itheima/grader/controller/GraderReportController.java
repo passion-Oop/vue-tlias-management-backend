@@ -1,8 +1,10 @@
 package com.itheima.grader.controller;
 
+import com.itheima.common.enums.Role;
 import com.itheima.common.result.PageResult;
 import com.itheima.common.result.Result;
 import com.itheima.common.result.ResultCode;
+import com.itheima.common.security.RequireRole;
 import com.itheima.grader.dto.PageQueryDTO;
 import com.itheima.grader.dto.UploadDTO;
 import com.itheima.grader.service.GraderReportService;
@@ -18,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
  * <p>对应接口契约 #1/#2/#3/#4。
  */
 @RestController
+@RequireRole({Role.ADMIN, Role.TEACHER})
 @RequestMapping("/reports")
 @RequiredArgsConstructor
 public class GraderReportController {

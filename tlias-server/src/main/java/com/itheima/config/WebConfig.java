@@ -1,7 +1,6 @@
 package com.itheima.config;
 
-import com.itheima.common.web.DemoInterceptor;
-import com.itheima.common.security.TokenInterceptor;
+import com.itheima.common.security.AuthInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -11,15 +10,13 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfig implements WebMvcConfigurer {
 
     @Autowired
-    private DemoInterceptor demoInterceptor;
-    @Autowired
-    private TokenInterceptor tokenInterceptor;
+    private AuthInterceptor authInterceptor;
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        //registry.addInterceptor(demoInterceptor).addPathPatterns("/**");
-//        registry.addInterceptor(tokenInterceptor)
-//                .addPathPatterns("/**")
-//                .excludePathPatterns("/login");
+        // 认证由 TokenFilter 完成，这里只做接口级角色授权
+        registry.addInterceptor(authInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/login", "/error");
     }
 }

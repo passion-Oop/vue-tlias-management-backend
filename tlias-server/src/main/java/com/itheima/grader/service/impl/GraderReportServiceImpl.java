@@ -4,6 +4,9 @@ import com.github.pagehelper.PageHelper;
 import com.itheima.common.exception.BizException;
 import com.itheima.common.result.PageResult;
 import com.itheima.common.result.ResultCode;
+import com.itheima.common.security.DataScope;
+import com.itheima.system.clazz.entity.Clazz;
+import com.itheima.system.clazz.mapper.ClazzMapper;
 import com.itheima.grader.dto.PageQueryDTO;
 import com.itheima.grader.dto.UploadDTO;
 import com.itheima.grader.entity.Assignment;
@@ -45,6 +48,7 @@ public class GraderReportServiceImpl implements GraderReportService {
     private final ReportMapper reportMapper;
     private final AssignmentMapper assignmentMapper;
     private final RuleHitMapper ruleHitMapper;
+    private final ClazzMapper clazzMapper;
 
     @Override
     public ReportVO upload(MultipartFile file, UploadDTO dto) {
@@ -64,6 +68,7 @@ public class GraderReportServiceImpl implements GraderReportService {
             throw new BizException(ResultCode.PARAM_ERROR,
                     "作业批次不存在：" + dto.getAssignmentId());
         }
+        checkAssignmentAccess(assignment);
 
         // ② 存盘
         String path = null;
@@ -121,6 +126,7 @@ public class GraderReportServiceImpl implements GraderReportService {
         if (report == null) {
             throw new BizException(ResultCode.PARAM_ERROR, "报告不存在：" + id);
         }
+        checkReportAccess(report);
         return toVO(report);
     }
 
@@ -130,6 +136,7 @@ public class GraderReportServiceImpl implements GraderReportService {
         if (report == null) {
             throw new BizException(ResultCode.PARAM_ERROR, "报告不存在：" + id);
         }
+        checkReportAccess(report);
 
         ScoreDetailVO scoreDetailVO = new ScoreDetailVO();
         BeanUtils.copyProperties(report, scoreDetailVO);
@@ -155,6 +162,8 @@ public class GraderReportServiceImpl implements GraderReportService {
     @Override
     public PageResult<ReportVO> page(PageQueryDTO query) {
         PageQueryDTO q = query == null ? new PageQueryDTO() : query;
+        // 老师只能看自己班的报告；管理员/咨询师为 null，不限制
+        q.setTeacherId(DataScope.teacherId());
         PageHelper.startPage(q.getPage(), q.getSize());
         List<Report> rows = reportMapper.page(q);
         com.github.pagehelper.Page<Report> p = (com.github.pagehelper.Page<Report>) rows;
@@ -171,6 +180,7 @@ public class GraderReportServiceImpl implements GraderReportService {
         if (report == null) {
             throw new BizException(ResultCode.PARAM_ERROR, "报告不存在：" + id);
         }
+        checkReportAccess(report);
         ruleHitMapper.deleteByReportId(id);
         Report reset = new Report();
         reset.setId(id);
@@ -181,7 +191,7 @@ public class GraderReportServiceImpl implements GraderReportService {
 
     @Override
     public List<Assignment> listAssignments() {
-        return assignmentMapper.list();
+        return assignmentMapper.list(DataScope.teacherId());
     }
 
     @Override
@@ -192,6 +202,7 @@ public class GraderReportServiceImpl implements GraderReportService {
         if (assignment.getRuleset() == null || assignment.getRuleset().isBlank()) {
             assignment.setRuleset("default");
         }
+        checkClazzAccess(assignment.getClazzId());
         assignment.setCreateTime(LocalDateTime.now());
         assignmentMapper.insert(assignment);
         return assignment.getId();
@@ -203,9 +214,11 @@ public class GraderReportServiceImpl implements GraderReportService {
         if (old == null) {
             throw new BizException(ResultCode.PARAM_ERROR, "作业批次不存在：" + id);
         }
+        checkAssignmentAccess(old);
         if (assignment == null || assignment.getTitle() == null || assignment.getTitle().isBlank()) {
             throw new BizException(ResultCode.PARAM_ERROR, "作业标题不能为空");
         }
+        checkClazzAccess(assignment.getClazzId());
         // 只认这几个字段，防止前端把 id/createTime 一起回传改坏数据
         old.setTitle(assignment.getTitle());
         old.setCourseName(assignment.getCourseName());
@@ -222,6 +235,7 @@ public class GraderReportServiceImpl implements GraderReportService {
         if (old == null) {
             throw new BizException(ResultCode.PARAM_ERROR, "作业批次不存在：" + id);
         }
+        checkAssignmentAccess(old);
         int count = reportMapper.countByAssignmentId(id);
         if (count > 0) {
             throw new BizException(ResultCode.PARAM_ERROR,
@@ -244,6 +258,34 @@ public class GraderReportServiceImpl implements GraderReportService {
         vo.setCreateTime(r.getCreateTime());
         vo.setScoreTime(r.getScoreTime());
         return vo;
+    }
+
+    /**
+     * 老师只能访问自己带的班；管理员/咨询师不限制。
+     * 归属从登录态推导，不看前端传参。
+     */
+    private void checkClazzAccess(Long clazzId) {
+        Integer teacherId = DataScope.teacherId();
+        if (teacherId == null) {
+            return;
+        }
+        Clazz clazz = clazzId == null ? null : clazzMapper.getById(clazzId.intValue());
+        if (clazz == null || !teacherId.equals(clazz.getMasterId())) {
+            throw new BizException(ResultCode.PARAM_ERROR, "无权访问该班级的数据");
+        }
+    }
+
+    private void checkAssignmentAccess(Assignment assignment) {
+        if (assignment == null) {
+            throw new BizException(ResultCode.PARAM_ERROR, "作业批次不存在");
+        }
+        checkClazzAccess(assignment.getClazzId());
+    }
+
+    private void checkReportAccess(Report report) {
+        Assignment assignment = report.getAssignmentId() == null
+                ? null : assignmentMapper.getById(report.getAssignmentId());
+        checkAssignmentAccess(assignment);
     }
 
     private static String trim(String s, int max) {

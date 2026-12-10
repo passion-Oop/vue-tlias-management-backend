@@ -1,6 +1,8 @@
 package com.itheima.system.upload.controller;
 
+import com.itheima.common.enums.Role;
 import com.itheima.common.result.Result;
+import com.itheima.common.security.RequireRole;
 import com.itheima.common.util.HuaweiOssUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 
 @Slf4j
+@RequireRole({Role.ADMIN, Role.TEACHER})
 @RestController
 public class UploadController {
 

@@ -4,7 +4,13 @@
 <mapper namespace="com.itheima.grader.mapper.AssignmentMapper">
 
     <select id="list" resultType="com.itheima.grader.entity.Assignment">
-        SELECT * FROM assignment ORDER BY id DESC
+        SELECT * FROM assignment
+        <where>
+            <if test="teacherId != null">
+                clazz_id IN (SELECT id FROM clazz WHERE master_id = #{teacherId})
+            </if>
+        </where>
+        ORDER BY id DESC
     </select>
 
     <select id="getById" resultType="com.itheima.grader.entity.Assignment">

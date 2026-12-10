@@ -1,6 +1,8 @@
 package com.itheima.system.auth.controller;
 
+import com.itheima.common.enums.Role;
 import com.itheima.common.result.Result;
+import com.itheima.common.security.RequireRole;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  * HttpSession演示
  */
 @Slf4j
+@RequireRole(Role.ADMIN)
 @RestController
 public class SessionController {
 

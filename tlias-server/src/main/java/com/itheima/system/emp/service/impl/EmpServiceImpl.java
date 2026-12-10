@@ -2,6 +2,7 @@ package com.itheima.system.emp.service.impl;
 
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.itheima.common.enums.Role;
 import com.itheima.system.emp.mapper.EmpExprMapper;
 import com.itheima.system.emp.mapper.EmpMapper;
 import com.itheima.system.emp.dto.EmpPageQueryDTO;
@@ -85,6 +86,11 @@ public class EmpServiceImpl implements EmpService {
         return new PageResult<>(empPage.getTotal() , empPage.getResult());
     }
 
+    @Override
+    public List<Emp> findAll() {
+        return empMapper.findAll();
+    }
+
     /**
      *
      * @param emp 员工基本信息
@@ -95,6 +101,7 @@ public class EmpServiceImpl implements EmpService {
         try {
             emp.setCreateTime(LocalDateTime.now());
             emp.setUpdateTime(LocalDateTime.now());
+            emp.setRole(Role.fromJob(emp.getJob()).toString());
             empMapper.insert(emp);
 
             List<EmpExpr> exprList = emp.getExprList();
@@ -144,10 +151,12 @@ public class EmpServiceImpl implements EmpService {
         if (e != null){
             log.info("用户登录信息：{}", e);
             Map<String, Object> map = new HashMap<>();
+
             map.put("id", e.getId());
             map.put("username", e.getUsername());
+            map.put("role", e.getRole());
             String jwt = JwtUtil.generateToken(map);
-            return new LoginVO(e.getId(), e.getUsername(), e.getName(), jwt);
+            return new LoginVO(e.getId(), e.getUsername(), e.getName(), jwt, e.getRole());
         }
         return null;
     }

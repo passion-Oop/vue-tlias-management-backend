@@ -13,5 +13,6 @@ public class LoginVO {
     private String username;
     private String name;
     private String token;
+    private String role;
 
 }

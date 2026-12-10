@@ -1,5 +1,8 @@
 package com.itheima.grader.service.impl;
 
+import com.itheima.common.exception.BizException;
+import com.itheima.common.result.ResultCode;
+import com.itheima.common.security.DataScope;
 import com.itheima.system.clazz.entity.Clazz;
 import com.itheima.grader.mapper.StatisticsMapper;
 import com.itheima.grader.service.StatisticsService;
@@ -34,6 +37,10 @@ public class StatisticsServiceImpl implements StatisticsService {
         vo.setClazzId(clazzId);
 
         Clazz clazz = clazzMapper.getById(clazzId.intValue());
+        Integer teacherId = DataScope.teacherId();
+        if (teacherId != null && (clazz == null || !teacherId.equals(clazz.getMasterId()))) {
+            throw new BizException(ResultCode.PARAM_ERROR, "无权访问该班级的数据");
+        }
         if (clazz != null) {
             vo.setClassName(clazz.getName());
         }

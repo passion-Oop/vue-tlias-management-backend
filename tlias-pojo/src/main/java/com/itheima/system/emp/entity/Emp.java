@@ -27,4 +27,5 @@ public class Emp {
     private LocalDateTime createTime; //创建时间
     private LocalDateTime updateTime; //修改时间
     private List<EmpExpr> exprList; //工作经历封装对象
+    private String role;
 }

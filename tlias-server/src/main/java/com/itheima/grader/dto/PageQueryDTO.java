@@ -19,4 +19,7 @@ public class PageQueryDTO {
 
     /** 姓名或学号模糊查 */
     private String keyword;
+
+    /** 数据范围：老师 id，由服务端按登录态填充，前端传值无效 */
+    private Integer teacherId;
 }

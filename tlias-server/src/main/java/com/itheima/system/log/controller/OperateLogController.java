@@ -1,5 +1,7 @@
 package com.itheima.system.log.controller;
 
+import com.itheima.common.enums.Role;
+import com.itheima.common.security.RequireRole;
 import com.itheima.system.log.entity.OperateLog;
 import com.itheima.common.result.PageResult;
 import com.itheima.common.result.Result;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @Slf4j
+@RequireRole(Role.ADMIN)
 @RestController
 @RequestMapping("/log")
 public class OperateLogController {
